@@ -167,3 +167,12 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
 - **Histórico de preços:** o job `sync-market` agora preenche o último mês (1 consulta por ativo, até 40 por execução) dos ativos que estão em alguma carteira e ainda têm menos de 5 dias gravados. Assim o diário já funciona no primeiro dia.
 - **Diário (`/diario`):** função pura `buildJournal` (`lib/journal/journal.ts`). Ela gera notícias de variação semanal (a partir de 0,5%), mudança de nível (inclusive para baixo), aportes (mudas) e proventos (colheitas), sempre explicando o motivo, como pede o PROMPT 6.5. Os percentuais nas frases vão sem sinal ("encolheu 4,79%"), porque o verbo já diz a direção.
 - **Verificado ao vivo:** o job preencheu o histórico de 4 ativos, e o diário mostrou as quedas reais da semana, os aportes e a colheita de um FII.
+
+## 024: Importação de extrato no navegador, sem biblioteca externa (2026-11-17)
+
+- **Decisão:** em `/carteira`, o jogador envia o extrato de **posição** da B3 (Excel .xlsx) ou o CSV da corretora. O arquivo é lido **no navegador** e nunca é enviado a servidor (LGPD: coleta mínima). Só os itens que o jogador marca na prévia viram posições.
+- **Leitor próprio:** `lib/import/zip.ts` + `lib/import/sheets.ts` leem .xlsx (um ZIP com XMLs) usando o `DecompressionStream` do navegador, e CSV com `;` ou `,`. Evitamos a biblioteca `xlsx` do npm, cuja versão publicada lá está desatualizada e tem falhas de segurança conhecidas. Há limite de tamanho (10 MB no arquivo, 30 MB descompactado).
+- **Sem layout fixo:** `lib/import/statement.ts` procura colunas pelo nome, com variações ("Código de Negociação", "Ativo", "Quantidade", "Qtd", "Preço Médio", "Valor Atualizado"…), reconhece códigos como PETR4 no texto, soma o mesmo ativo de contas diferentes e trata abas de Tesouro e renda fixa como Cofre.
+- **Regras:** um ativo que já está na carteira tem a **quantidade atualizada** para a do extrato (o extrato é a foto de hoje). Um ativo novo vira posição (`source = 'statement'`) e construção. Importar **não planta mudas**, porque não é um aporte. Códigos fora do catálogo da B3 são listados e ficam de fora.
+- **Verificado ao vivo** com um CSV: atualizou MXRF11 de 60 para 120 cotas, criou o bosque (BOVA11) e o laranjal (TTEN3) e apontou um código inexistente.
+- **Limite:** o formato da B3 foi reproduzido pelos nomes de colunas conhecidos, sem um arquivo real. Se o seu extrato não for entendido, a mensagem pede o extrato de POSIÇÃO. Mande o print das colunas e eu ajusto.

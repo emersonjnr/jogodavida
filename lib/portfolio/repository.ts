@@ -194,11 +194,54 @@ export class PortfolioRepository {
   }
 
   /** Nova posição da bolsa + o primeiro aporte. Devolve o id da posição. */
+  /** Busca exata no catálogo, por código (usada na importação de extrato). */
+  async getAssets(tickers: string[]): Promise<Map<string, AssetSearchResult>> {
+    const result = new Map<string, AssetSearchResult>();
+    if (tickers.length === 0) return result;
+    const { data, error } = await this.supabase
+      .from("assets")
+      .select("ticker, name, asset_type, sub_type, sector, subsector")
+      .in("ticker", tickers);
+    if (error) throw error;
+    const prices = await this.latestPrices((data ?? []).map((a) => a.ticker));
+    for (const a of data ?? []) {
+      const price = prices.get(a.ticker);
+      result.set(a.ticker, {
+        ticker: a.ticker,
+        name: a.name,
+        subType: a.sub_type,
+        close: price?.close ?? null,
+        priceDate: price?.price_date ?? null,
+        mirror: mirrorForAsset(info(a)),
+      });
+    }
+    return result;
+  }
+
+  /** Atualiza a quantidade (e o preço médio, se informado) vinda de um extrato. */
+  async setQuantity(
+    positionId: string,
+    quantity: number,
+    averagePrice: number | null,
+  ): Promise<void> {
+    const { error } = await this.supabase
+      .from("positions")
+      .update({
+        quantity,
+        source: "statement",
+        ...(averagePrice !== null ? { average_price: averagePrice } : {}),
+      })
+      .eq("id", positionId);
+    if (error) throw error;
+  }
+
   async addMarket(input: {
     ticker: string;
     quantity: number;
     price: number;
     date: string;
+    /** "statement" = veio de extrato importado (não conta como aporte). */
+    source?: "manual" | "statement";
   }): Promise<string> {
     const { data, error } = await this.supabase
       .from("positions")
@@ -207,10 +250,13 @@ export class PortfolioRepository {
         ticker: input.ticker,
         quantity: input.quantity,
         average_price: input.price,
+        source: input.source ?? "manual",
       })
       .select("id")
       .single();
     if (error) throw error;
+    // Extrato importado mostra a posição atual, não um aporte novo: sem muda.
+    if (input.source === "statement") return data.id;
     await this.insertContribution(
       data.id,
       input.date,
@@ -224,6 +270,7 @@ export class PortfolioRepository {
     label: string;
     value: number;
     date: string;
+    source?: "manual" | "statement";
   }): Promise<string> {
     const { data, error } = await this.supabase
       .from("positions")
@@ -231,10 +278,12 @@ export class PortfolioRepository {
         kind: "fixed_income",
         label: input.label,
         fixed_value: input.value,
+        source: input.source ?? "manual",
       })
       .select("id")
       .single();
     if (error) throw error;
+    if (input.source === "statement") return data.id;
     await this.insertContribution(data.id, input.date, input.value);
     return data.id;
   }

@@ -63,7 +63,8 @@ A cada `git commit`, o **Husky** roda o lint e o formatador só nos arquivos alt
 
 - `http://localhost:3000/cidade`: a cidade isométrica. Escolha uma construção na paleta e toque no chão. Arraste para mover o mapa e use a pinça ou a roda do mouse para dar zoom. Toque num prédio para subir ou baixar o nível (modo teste), mover ou remover.
 - `http://localhost:3000/comecar`: onboarding (termos → avatar e nome → carreira → mentora Cora).
-- `http://localhost:3000/carteira`: declare seus investimentos (ações, FIIs, ETFs, Fiagros, Tesouro/CDB). Cada um vira uma construção na cidade, e o nível vem do valor.
+- `http://localhost:3000/carteira`: declare seus investimentos (ações, FIIs, ETFs, Fiagros, Tesouro/CDB). Cada um vira uma construção na cidade, e o nível vem do valor. Também dá para **importar o extrato** da B3 ou da corretora (.xlsx/.csv) e registrar proventos.
+- `http://localhost:3000/diario`: o diário da cidade, com o que cresceu, o que caiu, as mudas e as colheitas, e por quê.
 - `http://localhost:3000/conta`: salvar o progresso com e-mail, entrar em outro aparelho, privacidade, baixar ou excluir os dados.
 - Com o `.env.local` preenchido, tudo é salvo no Supabase (login anônimo, que pode virar conta com e-mail). Sem ele, fica salvo no navegador.
 

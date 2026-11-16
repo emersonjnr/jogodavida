@@ -31,6 +31,7 @@ import {
 import type { MessageKey } from "@/locales/pt-BR";
 
 import { BuildingIcon } from "../city/BuildingIcon";
+import { ImportStatement, type ImportPlan } from "./ImportStatement";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
 
 // Carteira (Fase 3): o jogador declara o que investiu NA PRÓPRIA CORRETORA.
@@ -128,6 +129,58 @@ function Portfolio({
     });
   }
 
+  /**
+   * Extrato importado: ativo que já existe tem a quantidade ATUALIZADA (o extrato
+   * mostra a posição de hoje); ativo novo vira posição + construção. Sem mudas,
+   * porque importar não é um aporte novo.
+   */
+  async function importPlan(plan: ImportPlan) {
+    if (!portfolio) return;
+    const byTicker = new Map(
+      positions.filter((p) => p.ticker).map((p) => [p.ticker!, p]),
+    );
+    const byLabel = new Map(
+      positions
+        .filter((p) => p.kind === "fixed_income")
+        .map((p) => [p.name, p]),
+    );
+    for (const m of plan.market) {
+      const existing = byTicker.get(m.ticker);
+      if (existing) {
+        await portfolio.setQuantity(existing.id, m.quantity, m.price);
+        continue;
+      }
+      const price = m.price ?? m.asset.close;
+      if (!price) continue;
+      const id = await portfolio.addMarket({
+        ticker: m.ticker,
+        quantity: m.quantity,
+        price,
+        date: today(),
+        source: "statement",
+      });
+      await placeBuilding(
+        id,
+        m.asset.mirror,
+        m.quantity * (m.asset.close ?? price),
+      );
+    }
+    for (const f of plan.fixed) {
+      const existing = byLabel.get(f.label);
+      if (existing) {
+        await portfolio.updateFixedValue(existing.id, f.value);
+        continue;
+      }
+      const id = await portfolio.addFixedIncome({
+        label: f.label,
+        value: f.value,
+        date: today(),
+        source: "statement",
+      });
+      await placeBuilding(id, FIXED_INCOME_MIRROR, f.value);
+    }
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-6">
       <header className="flex items-center justify-between gap-2">
@@ -209,6 +262,22 @@ function Portfolio({
                 },
                 t("portfolio.added", {
                   what: mirrorLabel(FIXED_INCOME_MIRROR),
+                }),
+              )
+            }
+          />
+
+          <ImportStatement
+            busy={busy}
+            lookup={(tickers) => portfolio.getAssets(tickers)}
+            describe={(asset) =>
+              t("portfolio.becomes", { what: mirrorLabel(asset.mirror) })
+            }
+            onImport={(plan) =>
+              run(
+                () => importPlan(plan),
+                t("import.done", {
+                  count: plan.market.length + plan.fixed.length,
                 }),
               )
             }

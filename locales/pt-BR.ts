@@ -8,6 +8,23 @@ export const ptBR = {
     "Sua cidade cresce junto com os investimentos que você faz de verdade, na sua própria corretora.",
   "home.comingSoon": "Em construção: fase 2 (contas, carreiras e mentora).",
   "home.openCity": "Abrir minha cidade",
+  "import.title": "Importar extrato",
+  "import.hint":
+    "Envie a planilha de POSIÇÃO da B3 (Área do Investidor → Extratos → Posição → baixar em Excel) ou o CSV da sua corretora. O arquivo é lido aqui no seu navegador e não é enviado para lugar nenhum.",
+  "import.choose": "Escolher arquivo (.xlsx ou .csv)",
+  "import.reading": "Lendo…",
+  "import.preview": "Encontramos isto. Desmarque o que não quiser importar:",
+  "import.quantity": "{quantity} cotas",
+  "import.unknown":
+    "Não encontramos no catálogo da B3: {tickers}. Esses ficaram de fora.",
+  "import.ignored": "{count} linha(s) não foram entendidas e ficaram de fora.",
+  "import.rule":
+    "Ativos que já estão na carteira terão a quantidade atualizada para a do extrato. Os novos viram construções na cidade.",
+  "import.confirm": "Importar {count} item(ns)",
+  "import.done": "Extrato importado: {count} item(ns). Confira a cidade!",
+  "import.nothing":
+    "Não encontramos investimentos nesse arquivo. Confira se é o extrato de POSIÇÃO.",
+  "import.unreadable": "Não conseguimos ler esse arquivo. Use .xlsx ou .csv.",
   "journal.title": "Diário da cidade",
   "journal.open": "Diário",
   "journal.empty":
