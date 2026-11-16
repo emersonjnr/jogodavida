@@ -125,3 +125,9 @@ Cada decisão técnica importante: o quê, por quê e quais alternativas foram c
 - **Construções antigas:** construções de carreiras não liberadas continuam na cidade. Só não aparecem na paleta.
 - **Mentora:** "Cora, a coruja", com falas fixas (`config/mentor.ts`). Ela guia uma missão inicial (Cofre → construção da carreira) e dá dicas educativas sem recomendar ativos.
 - **Termos:** `/termos` é um RASCUNHO e precisa de revisão jurídica antes do lançamento.
+
+## 019: Só tema claro, por enquanto (2026-11-17)
+
+- **Problema:** com o computador em modo escuro, o texto da página ficava branco, mas cartões, painéis e mentora continuavam com fundo branco. O texto sumia.
+- **Decisão:** o jogo usa sempre o tema claro (`color-scheme: light` em `app/globals.css`). Há um teste e2e que abre o onboarding em modo escuro e confere a cor do texto.
+- **Futuro:** um tema escuro de verdade exige cores por "token" em todos os componentes (cartão, borda, texto secundário) e uma versão noturna da cidade. Fica para depois.

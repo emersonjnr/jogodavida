@@ -55,3 +55,17 @@ test("onboarding leads to a city unlocked for the chosen career", async ({
     "Fazenda, da sua carreira de Fazendeiro",
   );
 });
+
+test("stays readable when the device is in dark mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/comecar");
+  const item = page.getByText("Patrimônio City é um jogo educativo.");
+  await expect(item).toBeVisible();
+  // Texto escuro sobre cartão claro (antes ficava branco sobre branco).
+  const color = await item.evaluate((el) => getComputedStyle(el).color);
+  const background = await item.evaluate(
+    (el) => getComputedStyle(el).backgroundColor,
+  );
+  expect(color).toBe("rgb(31, 41, 55)");
+  expect(background).toBe("rgb(255, 255, 255)");
+});

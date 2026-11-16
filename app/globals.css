@@ -11,11 +11,14 @@
   --font-sans: var(--font-nunito);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f172a;
-    --foreground: #f1f5f9;
-  }
+/*
+ * O jogo usa só o tema CLARO, mesmo com o computador em modo escuro:
+ * cartões, painéis e a cidade foram desenhados para fundo claro.
+ * (Um tema escuro completo pode vir no futuro; ver docs/DECISIONS.md, 019.)
+ * `color-scheme: light` também deixa caixas de seleção e campos no padrão claro.
+ */
+:root {
+  color-scheme: light;
 }
 
 body {
