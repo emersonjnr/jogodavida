@@ -10,6 +10,7 @@
 Você é um engenheiro de software sênior full-stack com experiência em jogos web 2D, fintech e produtos regulados. Vai construir comigo, **de forma incremental**, um jogo web chamado provisoriamente **"Patrimônio City"** (nome placeholder, mantenha em uma constante para trocar depois).
 
 Regras de trabalho:
+
 1. **Antes de escrever código, apresente um plano** da fase atual (arquivos, dependências, decisões) e espere meu OK.
 2. Trabalhe **uma fase por vez** (seção 12). Ao final de cada fase: rode lint, testes e o projeto; me diga o que foi feito, como testar e o que vem a seguir.
 3. Eu sou iniciante em IA e jogos: **explique decisões técnicas em português, de forma didática**, em comentários curtos e no resumo de cada fase.
@@ -22,7 +23,6 @@ Regras de trabalho:
 ## 2. Visão do produto
 
 Um **city-builder 2D isométrico** (inspiração de mecânica: jogos tipo "Simpsons: Springfield", SimCity, FarmVille) em que **a cidade do jogador cresce de acordo com os investimentos reais que ele faz por conta própria** na corretora dele.
-
 
 - O jogador escolhe uma **carreira** (fazendeiro, construtor, comerciante etc.).
 - Cada carreira desbloqueia **construções** ligadas a **categorias de investimento** (ex.: plantação de milho ↔ fundos do agronegócio/Fiagro).
@@ -72,21 +72,22 @@ Valide se as APIs citadas ainda existem e quais limites gratuitos têm; se algo 
 
 Cada carreira tem: **nome, descrição, construção-mãe, construções desbloqueáveis, categorias de investimento ligadas, "risco" exibido (baixo/médio/alto) e metáfora de rendimento**. O jogador começa com 1 carreira e pode **abrir carreiras secundárias** conforme sobe de nível (diversificação = mecânica central).
 
-| Carreira | Construções (níveis 1→5) | Categorias de investimento ligadas | Rendimento vira... | Queda vira... |
-|---|---|---|---|---|
-| **Guardião / Poupador** (obrigatória no início) | Cofre → Prefeitura → Banco Municipal | Tesouro Selic, CDB liquidez diária, fundos DI | Moedas guardadas no cofre | (praticamente não cai) |
-| **Fazendeiro** | Horta → Milharal → Celeiro → Silo → Agroindústria | Fiagros, ações do agronegócio, ETFs de agro | Colheita | Seca / praga |
-| **Construtor / Corretor de imóveis** | Terreno → Casa → Prédio → Galpão logístico → Shopping | FIIs (tijolo, papel, logística, shoppings, lajes) | Aluguéis recebidos | Prédio com tapume / vacância |
-| **Comerciante** | Barraca → Mercadinho → Loja → Rede de lojas | Ações de varejo e consumo | Clientes e caixa cheio | Loja vazia |
-| **Industrial** | Oficina → Fábrica → Polo industrial | Ações de indústria, siderurgia, papel e celulose, commodities | Produção saindo em caminhões | Chaminé apagada |
-| **Energia** | Poste → Usina solar → Hidrelétrica → Rede de transmissão | Ações do setor elétrico e saneamento | Energia acendendo a cidade | Apagão parcial |
-| **Banqueiro** | Caixa eletrônico → Agência → Sede financeira | Ações de bancos/seguradoras, CDBs, LCIs/LCAs | Juros recebidos | Fila vazia / agência fechada |
-| **Empreendedor Tech** | Garagem → Startup → Campus tech | ETFs internacionais, BDRs, ações de tecnologia | Servidores brilhando | Tela azul / servidor desligado |
-| **Logística** | Garagem de caminhões → Centro de distribuição → Porto | Ações de logística, rodovias, portos | Caminhões e navios circulando | Pátio parado |
-| **Saúde** | Farmácia → Clínica → Hospital | Ações do setor de saúde | Pacientes atendidos | Leitos vazios |
-| **Aposentado previdente** (desbloqueio avançado) | Casa de praia → Vila | Tesouro IPCA+, previdência | Pôr do sol na varanda (tranquilidade) | — |
+| Carreira                                         | Construções (níveis 1→5)                                 | Categorias de investimento ligadas                            | Rendimento vira...                    | Queda vira...                  |
+| ------------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------- | ------------------------------ |
+| **Guardião / Poupador** (obrigatória no início)  | Cofre → Prefeitura → Banco Municipal                     | Tesouro Selic, CDB liquidez diária, fundos DI                 | Moedas guardadas no cofre             | (praticamente não cai)         |
+| **Fazendeiro**                                   | Horta → Milharal → Celeiro → Silo → Agroindústria        | Fiagros, ações do agronegócio, ETFs de agro                   | Colheita                              | Seca / praga                   |
+| **Construtor / Corretor de imóveis**             | Terreno → Casa → Prédio → Galpão logístico → Shopping    | FIIs (tijolo, papel, logística, shoppings, lajes)             | Aluguéis recebidos                    | Prédio com tapume / vacância   |
+| **Comerciante**                                  | Barraca → Mercadinho → Loja → Rede de lojas              | Ações de varejo e consumo                                     | Clientes e caixa cheio                | Loja vazia                     |
+| **Industrial**                                   | Oficina → Fábrica → Polo industrial                      | Ações de indústria, siderurgia, papel e celulose, commodities | Produção saindo em caminhões          | Chaminé apagada                |
+| **Energia**                                      | Poste → Usina solar → Hidrelétrica → Rede de transmissão | Ações do setor elétrico e saneamento                          | Energia acendendo a cidade            | Apagão parcial                 |
+| **Banqueiro**                                    | Caixa eletrônico → Agência → Sede financeira             | Ações de bancos/seguradoras, CDBs, LCIs/LCAs                  | Juros recebidos                       | Fila vazia / agência fechada   |
+| **Empreendedor Tech**                            | Garagem → Startup → Campus tech                          | ETFs internacionais, BDRs, ações de tecnologia                | Servidores brilhando                  | Tela azul / servidor desligado |
+| **Logística**                                    | Garagem de caminhões → Centro de distribuição → Porto    | Ações de logística, rodovias, portos                          | Caminhões e navios circulando         | Pátio parado                   |
+| **Saúde**                                        | Farmácia → Clínica → Hospital                            | Ações do setor de saúde                                       | Pacientes atendidos                   | Leitos vazios                  |
+| **Aposentado previdente** (desbloqueio avançado) | Casa de praia → Vila                                     | Tesouro IPCA+, previdência                                    | Pôr do sol na varanda (tranquilidade) | —                              |
 
 Regras:
+
 - As carreiras e construções devem ficar em **arquivos de configuração** (`/config/careers.ts` ou JSON/tabela no banco), não hardcoded nas telas, para eu poder adicionar outras.
 - A relação construção ↔ categoria é feita por **tags de categoria** (`agro`, `fii_logistica`, `utilities` etc.). Cada ativo da B3 recebe tags por meio de uma tabela de classificação mantida manualmente/semiautomaticamente.
 - **Bônus de diversificação**: ter construções em 3+ setores dá um bônus visual na cidade (praça, parque, estátua), nunca dinheiro.
@@ -96,6 +97,7 @@ Regras:
 ## 6. Mecânicas do jogo
 
 ### 6.1 Ciclo principal
+
 1. O jogador escolhe uma construção → vê as **categorias** de investimento ligadas e uma explicação simples (o que é, risco, liquidez).
 2. Ele investe **fora do app**, na corretora dele.
 3. Volta e **registra a posição** (ver 6.2).
@@ -104,16 +106,19 @@ Regras:
 6. Proventos (dividendos, JCP, rendimentos de FII) geram uma **animação de colheita** e um registro no "diário da cidade".
 
 ### 6.2 Como o jogo sabe o que o jogador tem (por fase)
+
 - **MVP — Autodeclaração**: formulário "Adicionar posição" (ticker, quantidade, preço médio, data). Validação do ticker na lista de ativos. Marcar como "não verificado".
 - **V2 — Importação de extrato/nota de corretagem (PDF/CSV)**: upload → backend extrai com IA (Claude) → **tela de revisão obrigatória** antes de salvar → selo "verificado por extrato". Os arquivos são apagados após o processamento.
 - **V3 — Open Finance** via agregador (Pluggy/Belvo): leitura automática → selo "verificado". Deixe a interface `PortfolioSource` pronta desde o MVP para plugar isso.
 
 ### 6.3 Progressão
+
 - **XP vem de comportamento saudável, não de valor absoluto**: aportar todo mês (constância), diversificar, manter a reserva de emergência, completar lições do mentor, segurar posições no longo prazo.
 - **Nível da cidade** = combinação de XP + número de setores + tempo de casa.
 - **Conquistas**: "Primeiro aporte", "6 meses seguidos aportando", "Primeira colheita", "Cidade diversificada", "Atravessou uma queda sem vender em pânico".
 
 ### 6.4 Eventos
+
 - Eventos visuais ligados a dados reais: "Semana de dividendos", "Mercado em queda — sua cidade enfrenta uma tempestade" (com texto educativo sobre volatilidade).
 - **Nada de evento que incentive compra/venda** de ativo específico.
 
@@ -124,12 +129,15 @@ Regras:
 Objetivo: **motivar a constância e a disciplina**, não a competição por quem tem mais dinheiro (isso excluiria quem ganha menos e poderia incentivar endividamento).
 
 ### 7.1 Social
+
 - Perfil público com: avatar, carreira, nível, cidade (visualização), conquistas, **percentuais** (nunca R$ por padrão).
 - Amigos (convite por link/código), **visitar a cidade do amigo** (somente leitura), reagir/curtir, deixar "presentes cosméticos".
 - **Vizinhanças / ligas**: grupos de até 30 pessoas, com chat moderado (filtro de palavras + denúncia). Proibir no chat a promoção de ativos específicos ("compre X"): mostre um aviso e permita denúncia.
 
 ### 7.2 Rankings (temporadas mensais)
+
 Rankings possíveis, **todos normalizados** (justos para quem tem pouco):
+
 - **Constância**: sequência de meses com aporte (qualquer valor).
 - **Meta pessoal**: % da meta mensal que o próprio jogador definiu.
 - **Diversificação**: número de setores e equilíbrio da carteira.
@@ -139,10 +147,12 @@ Rankings possíveis, **todos normalizados** (justos para quem tem pouco):
 **Não** criar ranking por patrimônio em R$ nem por rentabilidade de curto prazo (estimula risco excessivo). Se um dia houver ranking por rentabilidade, que seja de longo prazo (12 meses+), opt-in e com aviso.
 
 ### 7.3 Cooperação
+
 - **Desafios coletivos da vizinhança**: "Juntos, 20 aportes este mês" → todos ganham um monumento na praça comum.
 - **Praça da vizinhança**: um mapa compartilhado que evolui com os desafios cumpridos.
 
 ### 7.4 Técnico
+
 - Supabase Realtime para presença, reações e atualização dos rankings.
 - Rankings calculados por job (snapshot diário), não em tempo real por query pesada.
 - **RLS** garantindo que valores em R$ de um usuário nunca saiam do banco para outro usuário (testar isso explicitamente).

@@ -1,0 +1,5 @@
+# Guarda arquivos de texto com quebra de linha LF no git (evita diferenças Windows/Linux no CI).
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.jpg binary

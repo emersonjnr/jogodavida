@@ -1,4 +1,4 @@
-# dependencies
+# dependências
 node_modules/
 
 # Next.js / build
@@ -7,20 +7,23 @@ out/
 build/
 dist/
 
-# env files (never commit secrets)
+# arquivos de ambiente (nunca versionar segredos); o modelo .env.example é versionado
 .env
-.env*.local
+.env*
+!.env.example
+*.pem
 
-# tests
+# testes
 coverage/
 playwright-report/
 test-results/
+blob-report/
 
 # supabase local
 supabase/.branches/
 supabase/.temp/
 
-# misc
+# outros
 .DS_Store
 Thumbs.db
 *.log
