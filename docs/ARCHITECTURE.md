@@ -44,4 +44,6 @@ React (components/city/CityScreen.tsx)
 ```
 
 - Projeção isométrica: `lib/city/iso.ts` (grid ↔ tela, contorno do prédio para o toque).
+- Arte: `game/art/pen.ts` (caixas, telhados, cilindros, cúpulas), `game/art/buildings.ts` (cada tipo × 5 níveis) e `game/art/environment.ts` (ilha, mar, barco, nuvens). Cada construção tem o próprio Graphics, ordenado por profundidade, e só é redesenhada quando muda.
+- Patrimônio (simulado): `components/city/useDemoMarket.ts` + funções puras em `lib/wealth/simulate.ts`. O HUD fica em `components/city/WealthHud.tsx`.
 - O Phaser é carregado com import dinâmico, só no navegador (ele precisa de `window`).

@@ -7,8 +7,15 @@ import {
   CITY_SIZE,
   footprintOf,
   getBuildingType,
+  isInvestment,
+  levelNameKey,
 } from "@/config/buildings";
-import type { CityGameHandle, CityMode, CityTap } from "@/game/types";
+import type {
+  CityGameHandle,
+  CityMode,
+  CityPulse,
+  CityTap,
+} from "@/game/types";
 import {
   addBuilding,
   moveBuilding,
@@ -19,10 +26,15 @@ import {
 import { MAX_LEVEL, MIN_LEVEL } from "@/lib/city/levels";
 import type { CityRepository } from "@/lib/city/repository";
 import type { CityLayout, PlacedBuilding } from "@/lib/city/types";
+import { formatBRL, formatPct } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { newId } from "@/lib/id";
+import { holdingValue } from "@/lib/wealth/simulate";
 
+import { BuildingIcon } from "./BuildingIcon";
 import { useCityRepository } from "./useCityRepository";
+import { useDemoMarket } from "./useDemoMarket";
+import { WealthHud } from "./WealthHud";
 
 // Tela da cidade: o jogo Phaser no fundo e os controles React por cima.
 // O React guarda o estado (construções, modo, seleção) e aplica as regras
@@ -33,7 +45,7 @@ export function CityScreen() {
   if (state.status === "loading") {
     return (
       <div
-        className="flex flex-1 items-center justify-center"
+        className="flex flex-1 items-center justify-center bg-sky-400 font-bold text-white"
         data-testid="city-status"
         data-state="loading"
       >
@@ -55,6 +67,9 @@ function countLabel(count: number): string {
   if (count === 1) return t("city.count.one");
   return t("city.count.other", { count });
 }
+
+const BUTTON =
+  "rounded-xl px-3 py-2 text-sm font-bold shadow-sm active:translate-y-px disabled:opacity-40";
 
 function CityEditor({
   repo,
@@ -84,6 +99,12 @@ function CityEditor({
   const tapRef = useRef<(tap: CityTap) => void>(() => {});
   // Fila de gravação: uma operação por vez, na ordem em que aconteceram.
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
+
+  const onPulse = useCallback(
+    (events: CityPulse[]) => gameRef.current?.pulse(events),
+    [],
+  );
+  const market = useDemoMarket(layout.buildings, onPulse);
 
   const selected = layout.buildings.find((b) => b.id === selectedId) ?? null;
 
@@ -129,8 +150,11 @@ function CityEditor({
             repo.save(building),
           )
         ) {
-          setMode({ kind: "view" });
-          setSelectedId(building.id);
+          // Ruas e árvores: continua no modo construir para colocar várias seguidas.
+          if (isInvestment(mode.type)) {
+            setMode({ kind: "view" });
+            setSelectedId(building.id);
+          }
         }
         return;
       }
@@ -222,8 +246,8 @@ function CityEditor({
 
   return (
     <div
-      className="relative flex-1 overflow-hidden"
-      style={{ minHeight: "60vh" }}
+      className="relative flex-1 overflow-hidden bg-sky-400"
+      style={{ minHeight: "70vh" }}
     >
       <div
         ref={containerRef}
@@ -233,40 +257,44 @@ function CityEditor({
       />
 
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3">
-        {/* Topo: título, contagem e estado de gravação */}
-        <div className="flex flex-col items-start gap-2">
-          <div
-            className="pointer-events-auto rounded-2xl bg-white/90 px-3 py-2 text-sm text-gray-800 shadow"
-            data-testid="city-status"
-            data-state={gameReady ? "ready" : "loading"}
-          >
-            <span className="font-bold">{t("city.title")}</span>
-            {" · "}
-            <span data-testid="city-count">
-              {countLabel(layout.buildings.length)}
-            </span>
+        {/* Topo: cidade e estado de gravação à esquerda, patrimônio à direita */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-col items-start gap-2">
             <div
-              className={`text-xs ${saveError ? "text-red-600" : "text-gray-500"}`}
-              aria-live="polite"
+              className="pointer-events-auto max-w-[46vw] rounded-2xl border-2 border-white/70 bg-white/90 px-3 py-1.5 text-xs text-gray-800 shadow-lg sm:max-w-none sm:text-sm"
+              data-testid="city-status"
+              data-state={gameReady ? "ready" : "loading"}
             >
-              {statusText}
+              <span className="font-extrabold">{t("city.title")}</span>
+              {" · "}
+              <span data-testid="city-count">
+                {countLabel(layout.buildings.length)}
+              </span>
+              <div
+                className={`truncate text-[11px] ${saveError ? "text-red-600" : "text-gray-500"}`}
+                aria-live="polite"
+              >
+                {statusText}
+              </div>
             </div>
+            {message && (
+              <div
+                role="status"
+                className="pointer-events-auto rounded-xl bg-gray-900/85 px-3 py-2 text-sm text-white"
+              >
+                {message}
+              </div>
+            )}
           </div>
-          {message && (
-            <div
-              role="status"
-              className="pointer-events-auto rounded-xl bg-gray-900/85 px-3 py-2 text-sm text-white"
-            >
-              {message}
-            </div>
-          )}
+          <WealthHud total={market.total} lastChange={market.lastChange} />
         </div>
 
         {/* Base: paleta, dica do modo atual ou painel da construção selecionada */}
-        <div className="pointer-events-auto mx-auto w-full max-w-xl rounded-2xl bg-white/95 p-3 text-gray-800 shadow-lg">
+        <div className="pointer-events-auto mx-auto w-full max-w-2xl rounded-3xl border-2 border-white/80 bg-white/95 p-3 text-gray-800 shadow-2xl">
           {mode.kind !== "view" ? (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-sm">
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                {mode.kind === "build" && <BuildingIcon slug={mode.type} />}
                 {mode.kind === "build"
                   ? t("city.hint.build", {
                       name: t(getBuildingType(mode.type).nameKey),
@@ -275,76 +303,29 @@ function CityEditor({
               </span>
               <button
                 type="button"
-                className="rounded-xl bg-gray-200 px-3 py-2 text-sm font-semibold"
+                className={`${BUTTON} bg-gray-200`}
                 onClick={() => setMode({ kind: "view" })}
               >
                 {t("city.cancel")}
               </button>
             </div>
           ) : selected ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-baseline justify-between">
-                <span className="font-bold">
-                  {t(getBuildingType(selected.type).nameKey)}
-                </span>
-                <span className="text-sm" data-testid="selected-level">
-                  {t("city.selected.level", {
-                    level: selected.level,
-                    max: MAX_LEVEL,
-                  })}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-semibold disabled:opacity-40"
-                  onClick={() => changeLevel(-1)}
-                  disabled={selected.level <= MIN_LEVEL}
-                >
-                  {t("city.selected.levelDown")}
-                </button>
-                <button
-                  type="button"
-                  className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-semibold disabled:opacity-40"
-                  onClick={() => changeLevel(1)}
-                  disabled={selected.level >= MAX_LEVEL}
-                >
-                  {t("city.selected.levelUp")}
-                </button>
-                <button
-                  type="button"
-                  className="rounded-xl bg-sky-100 px-3 py-2 text-sm font-semibold"
-                  onClick={() => setMode({ kind: "move", id: selected.id })}
-                >
-                  {t("city.selected.move")}
-                </button>
-                <button
-                  type="button"
-                  className={`rounded-xl px-3 py-2 text-sm font-semibold ${confirmRemove ? "bg-red-600 text-white" : "bg-red-100"}`}
-                  onClick={remove}
-                >
-                  {confirmRemove
-                    ? t("city.selected.confirmRemove")
-                    : t("city.selected.remove")}
-                </button>
-                <button
-                  type="button"
-                  className="ml-auto rounded-xl bg-gray-200 px-3 py-2 text-sm font-semibold"
-                  onClick={() => {
-                    setSelectedId(null);
-                    setConfirmRemove(false);
-                  }}
-                >
-                  {t("city.selected.close")}
-                </button>
-              </div>
-              <p className="text-xs text-gray-500">
-                {t("city.selected.testMode")}
-              </p>
-            </div>
+            <SelectedPanel
+              building={selected}
+              factor={market.factors.get(selected.id) ?? 1}
+              change={market.changes.get(selected.id) ?? 0}
+              confirmRemove={confirmRemove}
+              onLevel={changeLevel}
+              onMove={() => setMode({ kind: "move", id: selected.id })}
+              onRemove={remove}
+              onClose={() => {
+                setSelectedId(null);
+                setConfirmRemove(false);
+              }}
+            />
           ) : (
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold tracking-wide text-gray-500 uppercase">
+              <span className="text-xs font-extrabold tracking-wide text-gray-500 uppercase">
                 {t("city.palette")}
               </span>
               <div className="flex gap-2 overflow-x-auto pb-1">
@@ -352,17 +333,18 @@ function CityEditor({
                   <button
                     key={type.slug}
                     type="button"
-                    className="flex shrink-0 items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-sm font-semibold"
+                    className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-gray-100 bg-gradient-to-b from-white to-gray-100 py-1.5 pr-3 pl-1.5 text-left shadow-sm hover:border-emerald-300 active:translate-y-px"
                     onClick={() => setMode({ kind: "build", type: type.slug })}
                   >
-                    <span
-                      aria-hidden
-                      className="inline-block size-4 rounded"
-                      style={{
-                        backgroundColor: `#${type.color.toString(16).padStart(6, "0")}`,
-                      }}
-                    />
-                    {t(type.nameKey)}
+                    <BuildingIcon slug={type.slug} />
+                    <span className="flex flex-col leading-tight">
+                      <span className="text-sm font-bold">
+                        {t(type.nameKey)}
+                      </span>
+                      <span className="text-[11px] text-gray-500">
+                        {t(type.careerKey)}
+                      </span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -370,6 +352,118 @@ function CityEditor({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function SelectedPanel({
+  building,
+  factor,
+  change,
+  confirmRemove,
+  onLevel,
+  onMove,
+  onRemove,
+  onClose,
+}: {
+  building: PlacedBuilding;
+  factor: number;
+  change: number;
+  confirmRemove: boolean;
+  onLevel: (delta: number) => void;
+  onMove: () => void;
+  onRemove: () => void;
+  onClose: () => void;
+}) {
+  const type = getBuildingType(building.type);
+  const invest = type.kind === "investment";
+  const levelKey = levelNameKey(building.type, building.level);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <BuildingIcon slug={building.type} />
+        <div className="flex flex-1 flex-col leading-tight">
+          <span className="font-extrabold">
+            {t(type.nameKey)}
+            {levelKey && (
+              <span className="font-semibold text-gray-500">
+                {" "}
+                · {t(levelKey)}
+              </span>
+            )}
+          </span>
+          {invest && (
+            <span className="text-xs text-gray-600">
+              {t("city.selected.value", {
+                value: formatBRL(holdingValue(building, factor)),
+              })}{" "}
+              <span className={change >= 0 ? "text-green-700" : "text-red-600"}>
+                ({t("city.selected.change", { change: formatPct(change) })})
+              </span>
+            </span>
+          )}
+        </div>
+        {invest && (
+          <span
+            className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800"
+            data-testid="selected-level"
+          >
+            {t("city.selected.level", {
+              level: building.level,
+              max: MAX_LEVEL,
+            })}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {invest && (
+          <>
+            <button
+              type="button"
+              className={`${BUTTON} bg-amber-100`}
+              onClick={() => onLevel(-1)}
+              disabled={building.level <= MIN_LEVEL}
+            >
+              {t("city.selected.levelDown")}
+            </button>
+            <button
+              type="button"
+              className={`${BUTTON} bg-amber-300`}
+              onClick={() => onLevel(1)}
+              disabled={building.level >= MAX_LEVEL}
+            >
+              {t("city.selected.levelUp")}
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          className={`${BUTTON} bg-sky-100`}
+          onClick={onMove}
+        >
+          {t("city.selected.move")}
+        </button>
+        <button
+          type="button"
+          className={`${BUTTON} ${confirmRemove ? "bg-red-600 text-white" : "bg-red-100"}`}
+          onClick={onRemove}
+        >
+          {confirmRemove
+            ? t("city.selected.confirmRemove")
+            : t("city.selected.remove")}
+        </button>
+        <button
+          type="button"
+          className={`${BUTTON} ml-auto bg-gray-200`}
+          onClick={onClose}
+        >
+          {t("city.selected.close")}
+        </button>
+      </div>
+      {invest && (
+        <p className="text-xs text-gray-500">{t("city.selected.testMode")}</p>
+      )}
     </div>
   );
 }

@@ -10,10 +10,39 @@ export const ptBR = {
   "home.openCity": "Abrir minha cidade",
 
   "building.vault": "Cofre",
-  "building.garden": "Horta",
+  "building.garden": "Fazenda",
   "building.house": "Casa",
-  "building.stall": "Barraca",
+  "building.stall": "Comércio",
+  "building.tree": "Árvore",
+  "building.road": "Rua",
   "building.unknown": "Construção",
+
+  "career.saver": "Poupador",
+  "career.farmer": "Fazendeiro",
+  "career.builder": "Construtor",
+  "career.merchant": "Comerciante",
+  "career.decor": "Decoração",
+
+  "level.vault.1": "Cofre",
+  "level.vault.2": "Cofre reforçado",
+  "level.vault.3": "Prefeitura",
+  "level.vault.4": "Prefeitura com cúpula",
+  "level.vault.5": "Banco Municipal",
+  "level.garden.1": "Horta",
+  "level.garden.2": "Milharal brotando",
+  "level.garden.3": "Milharal",
+  "level.garden.4": "Celeiro",
+  "level.garden.5": "Silo",
+  "level.house.1": "Casinha",
+  "level.house.2": "Casa com quintal",
+  "level.house.3": "Sobrado",
+  "level.house.4": "Prédio",
+  "level.house.5": "Edifício",
+  "level.stall.1": "Barraca",
+  "level.stall.2": "Mercadinho",
+  "level.stall.3": "Loja",
+  "level.stall.4": "Loja de dois andares",
+  "level.stall.5": "Rede de lojas",
 
   "city.title": "Minha cidade",
   "city.loading": "Carregando a cidade…",
@@ -35,6 +64,8 @@ export const ptBR = {
   "city.error.out_of_bounds": "Fora do mapa.",
   "city.error.not_found": "Construção não encontrada.",
   "city.selected.level": "Nível {level} de {max}",
+  "city.selected.value": "Valor simulado: {value}",
+  "city.selected.change": "{change} no último pregão",
   "city.selected.testMode":
     "Modo teste: na Fase 3 o nível virá dos seus investimentos reais.",
   "city.selected.levelUp": "Subir nível",
@@ -43,6 +74,13 @@ export const ptBR = {
   "city.selected.remove": "Remover",
   "city.selected.confirmRemove": "Confirmar remoção",
   "city.selected.close": "Fechar",
+
+  "wealth.label": "Patrimônio",
+  "wealth.simulated": "simulação",
+  "wealth.lastTick": "{change} no último pregão",
+  "wealth.info.button": "O que é este valor?",
+  "wealth.info.body":
+    "Simulação com valores fictícios, para mostrar como a cidade vai reagir ao mercado. Cada 5 segundos equivalem a um pregão. Na Fase 3, este contador mostrará o valor dos SEUS investimentos, com cotações reais da B3 atualizadas todo dia.",
 } as const;
 
 export type MessageKey = keyof typeof ptBR;

@@ -25,6 +25,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { NEXT_PUBLIC_CITY_STORAGE: "local" },
+    env: { NEXT_PUBLIC_CITY_STORAGE: "local", NEXT_DIST_DIR: ".next-e2e" },
   },
 });

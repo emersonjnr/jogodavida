@@ -1,62 +1,128 @@
 import * as Phaser from "phaser";
 
-import { CITY_SIZE, footprintOf, getBuildingType } from "@/config/buildings";
-import { shade } from "@/lib/city/color";
+import { CITY_SIZE, footprintOf, isRoad } from "@/config/buildings";
+import { hashString } from "@/lib/city/hash";
 import {
   boxOutline,
   footprintCorners,
   gridToScreen,
   pointInPolygon,
-  raise,
   screenToGrid,
+  TILE_HEIGHT,
+  TILE_WIDTH,
   type Point,
 } from "@/lib/city/iso";
-import { buildingHeight, MAX_LEVEL } from "@/lib/city/levels";
 import { canPlace, drawOrder } from "@/lib/city/placement";
+import { linksKey, roadLinks } from "@/lib/city/roads";
 import type { PlacedBuilding } from "@/lib/city/types";
 
+import { drawBuilding, type ArtResult } from "../art/buildings";
+import {
+  createEnvironment,
+  WATER_COLOR,
+  type Environment,
+} from "../art/environment";
+import { IsoPen } from "../art/pen";
 import { screenToWorld, zoomAround } from "../camera";
-import type { CityGameCallbacks, CityView } from "../types";
+import type { CityGameCallbacks, CityPulse, CityView } from "../types";
 
-// Cena principal: desenha o chão, as construções e a prévia de construção,
-// e transforma toques/cliques em eventos para o React.
-// Toda a arte é geométrica (desenhada por código): nenhum asset de terceiros.
+// Cena principal. Cada construção tem o próprio Graphics (desenho), ordenado
+// por profundidade para quem está mais à frente ficar por cima.
+// Só redesenhamos uma construção quando algo dela muda (tipo, nível, posição...).
 
-const SKY = 0xbfe6ff;
-const GRASS_A = 0x8fd694;
-const GRASS_B = 0x84cc8a;
 const VALID = 0x22c55e;
 const INVALID = 0xef4444;
+const SELECT = 0xffe066;
 /** Movimento mínimo (px) para considerar "arrastar" em vez de "tocar". */
 const DRAG_THRESHOLD = 8;
+
+interface Sprite {
+  gfx: Phaser.GameObjects.Graphics;
+  /** Resumo do que foi desenhado: se mudar, redesenha. */
+  key: string;
+  art: ArtResult;
+  /** Posição do Graphics no mundo (centro do chão da construção). */
+  anchor: Point;
+  building: PlacedBuilding;
+}
+
+function anchorOf(type: string, x: number, y: number): Point {
+  const fp = footprintOf(type);
+  return gridToScreen(x + fp.w / 2, y + fp.h / 2);
+}
 
 export class CityScene extends Phaser.Scene {
   private view: CityView | null = null;
   private hoverTile: Point | null = null;
-  private buildingsGfx!: Phaser.GameObjects.Graphics;
-  private overlayGfx!: Phaser.GameObjects.Graphics;
+  private sprites = new Map<string, Sprite>();
+  private env!: Environment;
+  private gridGfx!: Phaser.GameObjects.Graphics;
+  private selectionGfx!: Phaser.GameObjects.Graphics;
+  private footprintGfx!: Phaser.GameObjects.Graphics;
+  private ghostGfx!: Phaser.GameObjects.Graphics;
   private pointerStart: Point | null = null;
   private dragging = false;
   private pinchDistance: number | null = null;
 
-  constructor(private readonly callbacks: CityGameCallbacks) {
+  constructor(
+    private readonly callbacks: CityGameCallbacks,
+    private readonly fontFamily: string,
+  ) {
     super("city");
   }
 
   setView(view: CityView): void {
     this.view = view;
-    if (this.buildingsGfx) this.redraw();
+    if (this.gridGfx) this.redraw();
+  }
+
+  /** Mostra textos subindo das construções (ex.: variação do pregão simulado). */
+  pulse(events: readonly CityPulse[]): void {
+    for (const e of events) {
+      const s = this.sprites.get(e.id);
+      if (!s) continue;
+      const text = this.add
+        .text(s.anchor.x, s.anchor.y - s.art.height - 6, e.text, {
+          fontFamily: this.fontFamily,
+          fontSize: "15px",
+          fontStyle: "bold",
+          color: e.positive ? "#15803d" : "#dc2626",
+          stroke: "#ffffff",
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(45_000);
+      this.tweens.add({
+        targets: text,
+        y: text.y - 30,
+        alpha: { from: 1, to: 0 },
+        duration: 1800,
+        ease: "Cubic.Out",
+        onComplete: () => text.destroy(),
+      });
+    }
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(SKY);
-    this.drawGround();
-    this.buildingsGfx = this.add.graphics();
-    this.overlayGfx = this.add.graphics();
+    this.cameras.main.setBackgroundColor(WATER_COLOR);
+    this.env = createEnvironment(this, CITY_SIZE);
+    this.gridGfx = this.drawGrid();
+    this.selectionGfx = this.add.graphics().setDepth(0.8);
+    this.footprintGfx = this.add.graphics().setDepth(0.9);
+    this.ghostGfx = this.add.graphics().setDepth(40_000);
+    this.tweens.add({
+      targets: this.selectionGfx,
+      alpha: { from: 0.45, to: 1 },
+      duration: 700,
+      yoyo: true,
+      repeat: -1,
+    });
 
-    // Começa olhando para o centro do mapa.
+    // Câmera: começa no centro do mapa.
+    const cam = this.cameras.main;
     const center = gridToScreen(CITY_SIZE / 2 + 0.5, CITY_SIZE / 2 + 0.5);
-    this.cameras.main.centerOn(center.x, center.y);
+    cam.setZoom(1);
+    cam.centerOn(center.x, center.y);
 
     this.input.addPointer(1); // segundo dedo, para o gesto de pinça
     this.input.on("pointerdown", this.handlePointerDown, this);
@@ -67,59 +133,141 @@ export class CityScene extends Phaser.Scene {
       this.cameras.main.setSize(size.width, size.height);
     });
 
+    // Fumaça das chaminés e brilho do ouro.
+    this.time.addEvent({
+      delay: 700,
+      loop: true,
+      callback: () => this.emitSmoke(),
+    });
+    this.time.addEvent({
+      delay: 900,
+      loop: true,
+      callback: () => this.emitSparkle(),
+    });
+
     this.redraw();
     this.callbacks.onReady();
   }
 
+  override update(_time: number, delta: number): void {
+    this.env.update(delta);
+  }
+
   // ---------- desenho ----------
 
-  private drawGround(): void {
-    const g = this.add.graphics();
-    for (let x = 0; x < CITY_SIZE; x++) {
-      for (let y = 0; y < CITY_SIZE; y++) {
-        const corners = footprintCorners(x, y, 1, 1);
-        g.fillStyle((x + y) % 2 === 0 ? GRASS_A : GRASS_B, 1);
-        g.fillPoints(toVec(corners), true);
-        g.lineStyle(1, 0x6fb07a, 0.35);
-        g.strokePoints(toVec(corners), true);
-      }
+  /** Linhas do grid: só aparecem ao construir ou mover. */
+  private drawGrid(): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics().setDepth(0.5).setVisible(false);
+    g.lineStyle(1, 0xffffff, 0.28);
+    for (let i = 0; i <= CITY_SIZE; i++) {
+      const a = gridToScreen(i, 0);
+      const b = gridToScreen(i, CITY_SIZE);
+      const c = gridToScreen(0, i);
+      const d = gridToScreen(CITY_SIZE, i);
+      g.lineBetween(a.x, a.y, b.x, b.y);
+      g.lineBetween(c.x, c.y, d.x, d.y);
     }
-    g.lineStyle(2, 0x4d8a57, 0.8);
-    g.strokePoints(toVec(footprintCorners(0, 0, CITY_SIZE, CITY_SIZE)), true);
+    return g;
   }
 
   private redraw(): void {
     if (!this.view) return;
     const { layout, mode, selectedId } = this.view;
-    const g = this.buildingsGfx;
-    g.clear();
+    this.gridGfx.setVisible(mode.kind !== "view");
 
-    const sorted = [...layout.buildings].sort(
-      (a, b) =>
-        drawOrder(a, footprintOf(a.type)) - drawOrder(b, footprintOf(b.type)),
-    );
-    for (const b of sorted) {
+    const alive = new Set<string>();
+    for (const b of layout.buildings) {
+      alive.add(b.id);
+      const links = isRoad(b.type) ? roadLinks(layout, b.x, b.y, isRoad) : null;
       const moving = mode.kind === "move" && mode.id === b.id;
-      drawBox(g, b, {
+      const key = [
+        b.type,
+        b.level,
+        b.x,
+        b.y,
+        links ? linksKey(links) : "",
+        moving,
+      ].join("|");
+      const previous = this.sprites.get(b.id);
+      if (previous?.key === key) continue;
+
+      const gfx = previous?.gfx ?? this.add.graphics();
+      gfx.clear();
+      const fp = footprintOf(b.type);
+      const anchor = anchorOf(b.type, b.x, b.y);
+      gfx.setPosition(anchor.x, anchor.y);
+      gfx.setDepth(isRoad(b.type) ? 1 : 10 + drawOrder(b, fp));
+      const pen = new IsoPen(gfx, fp.w / 2, fp.h / 2, {
         alpha: moving ? 0.35 : 1,
-        selected: b.id === selectedId && !moving,
       });
+      const art = drawBuilding(pen, b.type, b.level, {
+        seed: hashString(b.id),
+        links,
+      });
+      this.sprites.set(b.id, { gfx, key, art, anchor, building: b });
+
+      if (!previous) this.popIn(gfx);
+      else if (previous.building.level !== b.level) this.bounce(gfx);
     }
-    this.drawOverlay();
+    for (const [id, s] of this.sprites) {
+      if (!alive.has(id)) {
+        s.gfx.destroy();
+        this.sprites.delete(id);
+      }
+    }
+
+    this.selectionGfx.clear();
+    const selected = layout.buildings.find((b) => b.id === selectedId);
+    if (selected && !(mode.kind === "move" && mode.id === selected.id)) {
+      const fp = footprintOf(selected.type);
+      const corners = footprintCorners(selected.x, selected.y, fp.w, fp.h);
+      this.selectionGfx.fillStyle(SELECT, 0.25);
+      this.selectionGfx.fillPoints(toVec(corners), true);
+      this.selectionGfx.lineStyle(3, SELECT, 1);
+      this.selectionGfx.strokePoints(toVec(corners), true);
+    }
+    this.drawGhost();
   }
 
-  /** Prévia (verde = pode, vermelho = não pode) ao construir ou mover. */
-  private drawOverlay(): void {
-    const g = this.overlayGfx;
-    g.clear();
+  /** Construção nova "brota" do chão. */
+  private popIn(gfx: Phaser.GameObjects.Graphics): void {
+    gfx.setScale(0.6, 0.1);
+    this.tweens.add({
+      targets: gfx,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 450,
+      ease: "Back.Out",
+    });
+  }
+
+  /** Mudou de nível: dá um pulinho. */
+  private bounce(gfx: Phaser.GameObjects.Graphics): void {
+    gfx.setScale(1.08, 0.85);
+    this.tweens.add({
+      targets: gfx,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 500,
+      ease: "Elastic.Out",
+    });
+  }
+
+  /** Prévia ao construir ou mover: chão verde (pode) ou vermelho (não pode) + o prédio "fantasma". */
+  private drawGhost(): void {
+    this.footprintGfx.clear();
+    this.ghostGfx.clear();
     if (!this.view || !this.hoverTile) return;
     const { layout, mode } = this.view;
     const { x, y } = this.hoverTile;
 
     if (mode.kind === "view") {
       if (x >= 0 && y >= 0 && x < layout.size && y < layout.size) {
-        g.lineStyle(2, 0xffffff, 0.7);
-        g.strokePoints(toVec(footprintCorners(x, y, 1, 1)), true);
+        this.footprintGfx.lineStyle(2, 0xffffff, 0.7);
+        this.footprintGfx.strokePoints(
+          toVec(footprintCorners(x, y, 1, 1)),
+          true,
+        );
       }
       return;
     }
@@ -131,21 +279,91 @@ export class CityScene extends Phaser.Scene {
     const type = mode.kind === "build" ? mode.type : moving?.type;
     if (!type) return;
     const ok = canPlace(layout, footprintOf, type, x, y, moving?.id).ok;
-    const { footprint } = getBuildingType(type);
-    g.fillStyle(ok ? VALID : INVALID, 0.35);
-    g.fillPoints(toVec(footprintCorners(x, y, footprint.w, footprint.h)), true);
-    drawBox(
-      g,
-      { id: "ghost", type, x, y, level: moving?.level ?? 1 },
-      { alpha: 0.6, tint: ok ? undefined : INVALID },
+    const fp = footprintOf(type);
+    this.footprintGfx.fillStyle(ok ? VALID : INVALID, 0.4);
+    this.footprintGfx.fillPoints(
+      toVec(footprintCorners(x, y, fp.w, fp.h)),
+      true,
     );
+    const anchor = anchorOf(type, x, y);
+    this.ghostGfx.setPosition(anchor.x, anchor.y);
+    const pen = new IsoPen(this.ghostGfx, fp.w / 2, fp.h / 2, {
+      alpha: 0.75,
+      tint: ok ? undefined : INVALID,
+    });
+    drawBuilding(pen, type, moving?.level ?? 1, {
+      seed: hashString(moving?.id ?? "ghost"),
+      links: null,
+    });
+  }
+
+  // ---------- efeitos ----------
+
+  private emitSmoke(): void {
+    for (const s of this.sprites.values()) {
+      for (const point of s.art.smoke) {
+        const puff = this.add
+          .circle(s.anchor.x + point.x, s.anchor.y + point.y, 3, 0xffffff, 0.75)
+          .setDepth(s.gfx.depth + 0.5);
+        this.tweens.add({
+          targets: puff,
+          x: puff.x + 10,
+          y: puff.y - 28,
+          scale: 2.4,
+          alpha: 0,
+          duration: 2200,
+          ease: "Sine.Out",
+          onComplete: () => puff.destroy(),
+        });
+      }
+    }
+  }
+
+  private emitSparkle(): void {
+    const shiny = [...this.sprites.values()].filter(
+      (s) => s.art.sparkle.length > 0,
+    );
+    const s = shiny[Math.floor(Math.random() * shiny.length)];
+    if (!s) return;
+    const point =
+      s.art.sparkle[Math.floor(Math.random() * s.art.sparkle.length)]!;
+    const star = this.add
+      .star(s.anchor.x + point.x, s.anchor.y + point.y, 4, 1.5, 6, 0xfffbe0)
+      .setDepth(s.gfx.depth + 0.5)
+      .setScale(0);
+    this.tweens.add({
+      targets: star,
+      scale: 1.3,
+      angle: 45,
+      duration: 350,
+      yoyo: true,
+      onComplete: () => star.destroy(),
+    });
   }
 
   // ---------- entrada (mouse e toque) ----------
 
   private worldPoint(pointer: Phaser.Input.Pointer): Point {
+    return screenToWorld(this.cameras.main, pointer.x, pointer.y);
+  }
+
+  /** Não deixa a câmera fugir para longe da ilha. */
+  private clampCamera(): void {
     const cam = this.cameras.main;
-    return screenToWorld(cam, pointer.x, pointer.y);
+    const center = gridToScreen(CITY_SIZE / 2, CITY_SIZE / 2);
+    const halfW = (CITY_SIZE * TILE_WIDTH) / 2 + 150;
+    const halfH = (CITY_SIZE * TILE_HEIGHT) / 2 + 150;
+    const midX = Phaser.Math.Clamp(
+      cam.scrollX + cam.width / 2,
+      center.x - halfW,
+      center.x + halfW,
+    );
+    const midY = Phaser.Math.Clamp(
+      cam.scrollY + cam.height / 2,
+      center.y - halfH,
+      center.y + halfH,
+    );
+    cam.setScroll(midX - cam.width / 2, midY - cam.height / 2);
   }
 
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
@@ -166,15 +384,14 @@ export class CityScene extends Phaser.Scene {
     if (p1.isDown && p2.isDown) {
       const distance = Phaser.Math.Distance.Between(p1.x, p1.y, p2.x, p2.y);
       if (this.pinchDistance) {
-        const midX = (p1.x + p2.x) / 2;
-        const midY = (p1.y + p2.y) / 2;
         const next = zoomAround(
           cam,
-          midX,
-          midY,
+          (p1.x + p2.x) / 2,
+          (p1.y + p2.y) / 2,
           cam.zoom * (distance / this.pinchDistance),
         );
         cam.setZoom(next.zoom).setScroll(next.scrollX, next.scrollY);
+        this.clampCamera();
       }
       this.pinchDistance = distance;
       return;
@@ -191,11 +408,11 @@ export class CityScene extends Phaser.Scene {
       if (this.dragging) {
         cam.scrollX -= (pointer.x - pointer.prevPosition.x) / cam.zoom;
         cam.scrollY -= (pointer.y - pointer.prevPosition.y) / cam.zoom;
+        this.clampCamera();
       }
       return;
     }
 
-    // Só passando o mouse por cima: atualiza a prévia.
     this.updateHover(pointer);
   }
 
@@ -227,6 +444,7 @@ export class CityScene extends Phaser.Scene {
       cam.zoom * (dy > 0 ? 0.9 : 1.1),
     );
     cam.setZoom(next.zoom).setScroll(next.scrollX, next.scrollY);
+    this.clampCamera();
   }
 
   private updateHover(pointer: Phaser.Input.Pointer): void {
@@ -234,86 +452,27 @@ export class CityScene extends Phaser.Scene {
     const tile = screenToGrid(world.x, world.y);
     if (this.hoverTile?.x === tile.x && this.hoverTile?.y === tile.y) return;
     this.hoverTile = tile;
-    this.drawOverlay();
+    this.drawGhost();
   }
 
-  /** Descobre o que foi tocado: o prédio mais "à frente" que contém o ponto, ou a célula do chão. */
+  /** O que foi tocado: o prédio mais "à frente" que contém o ponto, ou a célula do chão. */
   private hitTest(world: Point) {
     const tile = screenToGrid(world.x, world.y);
-    const buildings = this.view?.layout.buildings ?? [];
-    const front = [...buildings].sort(
-      (a, b) =>
-        drawOrder(b, footprintOf(b.type)) - drawOrder(a, footprintOf(a.type)),
+    const front = [...this.sprites.values()].sort(
+      (a, b) => b.gfx.depth - a.gfx.depth,
     );
-    const hit = front.find((b) => {
-      const t = getBuildingType(b.type);
-      const outline = boxOutline(
-        b.x,
-        b.y,
-        t.footprint.w,
-        t.footprint.h,
-        buildingHeight(t.baseHeight, b.level),
+    const hit = front.find(({ building: b, art }) => {
+      const fp = footprintOf(b.type);
+      return pointInPolygon(
+        world,
+        boxOutline(b.x, b.y, fp.w, fp.h, art.height),
       );
-      return pointInPolygon(world, outline);
     });
-    return { tile, buildingId: hit?.id ?? null };
+    return { tile, buildingId: hit?.building.id ?? null };
   }
 }
 
 /** O Phaser 4 desenha polígonos a partir de Vector2; nossa lógica usa pontos simples {x, y}. */
 function toVec(points: readonly Point[]): Phaser.Math.Vector2[] {
   return points.map((p) => new Phaser.Math.Vector2(p.x, p.y));
-}
-
-/** Desenha uma construção como caixa isométrica: topo claro, laterais escuras, "janelas" = nível. */
-function drawBox(
-  g: Phaser.GameObjects.Graphics,
-  b: PlacedBuilding,
-  opts: { alpha: number; selected?: boolean; tint?: number | undefined },
-): void {
-  const type = getBuildingType(b.type);
-  const color = opts.tint ?? type.color;
-  const height = buildingHeight(type.baseHeight, b.level);
-  const [top, right, bottom, left] = footprintCorners(
-    b.x,
-    b.y,
-    type.footprint.w,
-    type.footprint.h,
-  );
-  const up = (p: Point) => raise(p, height);
-
-  g.fillStyle(shade(color, 0.75), opts.alpha);
-  g.fillPoints(toVec([left, bottom, up(bottom), up(left)]), true);
-  g.fillStyle(shade(color, 0.6), opts.alpha);
-  g.fillPoints(toVec([bottom, right, up(right), up(bottom)]), true);
-  g.fillStyle(shade(color, 1.15), opts.alpha);
-  g.fillPoints(toVec([up(top), up(right), up(bottom), up(left)]), true);
-
-  // Uma "janela" por nível na face esquerda: mostra o nível de longe.
-  g.fillStyle(0xffffff, 0.85 * opts.alpha);
-  for (let i = 1; i <= b.level; i++) {
-    const t = i / (b.level + 1);
-    const px = left.x + (bottom.x - left.x) * t;
-    const py = left.y + (bottom.y - left.y) * t - height * 0.5;
-    g.fillRect(px - 2, py - 2, 4, 4);
-  }
-
-  // Nível máximo ganha uma bandeirinha no topo.
-  if (b.level >= MAX_LEVEL) {
-    const c = up({ x: (top.x + bottom.x) / 2, y: (top.y + bottom.y) / 2 });
-    g.lineStyle(2, 0x374151, opts.alpha);
-    g.lineBetween(c.x, c.y, c.x, c.y - 18);
-    g.fillStyle(0xfacc15, opts.alpha);
-    g.fillTriangle(c.x, c.y - 18, c.x + 12, c.y - 14, c.x, c.y - 10);
-  }
-
-  g.lineStyle(
-    opts.selected ? 3 : 1,
-    opts.selected ? 0xffffff : shade(color, 0.45),
-    opts.alpha,
-  );
-  g.strokePoints(
-    toVec(boxOutline(b.x, b.y, type.footprint.w, type.footprint.h, height)),
-    true,
-  );
 }

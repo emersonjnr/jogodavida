@@ -1,0 +1,84 @@
+// Ícones da paleta (SVG desenhado à mão, sem assets de terceiros).
+
+export function BuildingIcon({ slug }: { slug: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className="size-9 shrink-0" aria-hidden>
+      {ICONS[slug] ?? (
+        <rect x="10" y="12" width="20" height="18" rx="3" fill="#9ca3af" />
+      )}
+    </svg>
+  );
+}
+
+const ICONS: Record<string, React.ReactNode> = {
+  vault: (
+    <>
+      <rect x="7" y="9" width="24" height="24" rx="3" fill="#7f8c99" />
+      <rect x="7" y="9" width="24" height="3" fill="#f2c14e" />
+      <circle cx="19" cy="21" r="6" fill="#2d3640" />
+      <circle cx="19" cy="21" r="3.5" fill="#f2c14e" />
+      <ellipse cx="32" cy="33" rx="5" ry="2.5" fill="#d9a62e" />
+      <ellipse cx="32" cy="30.5" rx="5" ry="2.5" fill="#f2c14e" />
+    </>
+  ),
+  garden: (
+    <>
+      <path d="M20 37 V8" stroke="#5b8f2e" strokeWidth="2.5" />
+      <path d="M20 26 Q10 22 8 14 Q15 18 20 22" fill="#6fb83a" />
+      <path d="M20 20 Q30 16 32 8 Q25 13 20 16" fill="#4e8f28" />
+      <ellipse cx="24" cy="25" rx="3.5" ry="7" fill="#f6c945" />
+      <path d="M21 30 L27 30 L26 22 Z" fill="#4e8f28" />
+      <path
+        d="M20 8 l-3 -4 M20 8 l0 -5 M20 8 l3 -4"
+        stroke="#d8b26a"
+        strokeWidth="1.5"
+      />
+    </>
+  ),
+  house: (
+    <>
+      <rect x="9" y="19" width="22" height="16" fill="#f6e7c8" />
+      <path d="M5 21 L20 7 L35 21 Z" fill="#d9534f" />
+      <rect x="17" y="25" width="6" height="10" fill="#7a4b2a" />
+      <rect x="25" y="23" width="4" height="4" fill="#8fd0f0" />
+      <rect x="26" y="9" width="4" height="8" fill="#b5523b" />
+    </>
+  ),
+  stall: (
+    <>
+      <rect x="7" y="22" width="26" height="12" fill="#9b6a3c" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect
+          key={i}
+          x={5 + i * 5}
+          y="10"
+          width="5"
+          height="9"
+          fill={i % 2 ? "#ffffff" : "#e74c3c"}
+        />
+      ))}
+      <circle cx="13" cy="21" r="2.5" fill="#e53935" />
+      <circle cx="19" cy="21" r="2.5" fill="#ff9800" />
+      <circle cx="25" cy="21" r="2.5" fill="#fdd835" />
+    </>
+  ),
+  tree: (
+    <>
+      <rect x="18" y="24" width="4" height="12" fill="#7b5233" />
+      <circle cx="14" cy="20" r="7" fill="#4caf50" />
+      <circle cx="26" cy="20" r="7" fill="#3a8f3e" />
+      <circle cx="20" cy="13" r="8" fill="#4caf50" />
+      <circle cx="17" cy="10" r="3" fill="#7bd389" />
+    </>
+  ),
+  road: (
+    <>
+      <rect x="4" y="12" width="32" height="16" fill="#5d6168" />
+      <rect x="4" y="10" width="32" height="2.5" fill="#d8d4cb" />
+      <rect x="4" y="27.5" width="32" height="2.5" fill="#d8d4cb" />
+      <rect x="7" y="19" width="7" height="2" fill="#f5d04e" />
+      <rect x="17" y="19" width="7" height="2" fill="#f5d04e" />
+      <rect x="27" y="19" width="7" height="2" fill="#f5d04e" />
+    </>
+  ),
+};

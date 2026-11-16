@@ -11,7 +11,9 @@ export function createCityGame(
   parent: HTMLElement,
   callbacks: CityGameCallbacks,
 ): CityGameHandle {
-  const scene = new CityScene(callbacks);
+  // Usa a mesma fonte da página (Nunito) nos textos do jogo.
+  const fontFamily = getComputedStyle(parent).fontFamily || "sans-serif";
+  const scene = new CityScene(callbacks, fontFamily);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
@@ -29,6 +31,7 @@ export function createCityGame(
 
   return {
     setView: (view) => scene.setView(view),
+    pulse: (events) => scene.pulse(events),
     destroy: () => game.destroy(true),
   };
 }

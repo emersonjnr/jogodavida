@@ -84,3 +84,23 @@ Cada decisão técnica importante: o quê, por quê e quais alternativas foram c
 - **Situação:** na Fase 1, os botões "Subir/Baixar nível" (marcados como **modo teste**) gravam o nível direto do navegador. O RLS permite porque a linha é do próprio usuário.
 - **Risco:** na Fase 3, o nível deve refletir os investimentos. Se o navegador puder gravá-lo, qualquer pessoa "infla" a própria cidade pelo console, o que estraga rankings e conquistas.
 - **Plano (Fase 3):** remover os botões de teste e retirar do usuário a permissão de alterar `current_level` (via `grant update (colunas)` ou trigger). O nível passa a ser calculado só pelo servidor (Edge Function/job).
+
+## 013: Arte desenhada por código, mais detalhada (2026-11-16)
+
+- **Decisão:** trocar as caixas coloridas por uma arte isométrica desenhada por código (`game/art/`): casas com telhado, janelas e chaminé, milharal com pés de milho e espigas, celeiro, silo, prefeitura com colunas, banco com cúpula dourada, lojas com toldo listrado, árvores, ruas que se conectam sozinhas, além de uma ilha com praia, mar, barquinho e nuvens.
+- **Por quê:** o jogo pede um visual lúdico ("cidade/vila/fazenda" no estilo dos construtores de cidade). Desenhar por código não depende de licenças de terceiros, dá controle total sobre os 5 níveis de cada construção e pesa quase nada para baixar.
+- **Alternativa:** pacotes de imagens CC0 (ex.: Kenney.nl). Eles ficam mais bonitos em alguns casos, mas misturam estilos e não têm a evolução de 5 níveis que precisamos. Podem ser adotados no futuro, registrando a licença em `ASSETS_LICENSES.md`.
+- **Variação estável:** cada construção usa o próprio id para escolher detalhes (cor do telhado, tipo de árvore) com `hashString` + `seeded`, sem salvar nada a mais no banco.
+- **Evolução por nível:** segue a tabela de carreiras do PROMPT (ex.: Horta → Milharal → Celeiro → Silo; Cofre → Prefeitura → Banco Municipal; Casinha → Sobrado → Prédio → Edifício; Barraca → Mercadinho → Loja → Rede de lojas).
+
+## 014: Contador de patrimônio com mercado SIMULADO (2026-11-16) ⚠️
+
+- **Decisão:** o HUD mostra um contador de patrimônio que muda a cada "pregão" simulado (5 segundos), com "+x%" subindo das construções. Os valores são **fictícios**: valor de exemplo por nível (`config/wealth.ts`) × um fator que oscila conforme o perfil do tipo (cofre ≈ Selic, quase parado; comércio ≈ varejo, oscila mais).
+- **Por quê:** mostra desde já a mecânica central ("a cidade reage ao mercado") e ensina que investimentos sobem **e descem**.
+- **Cuidados:** o contador sempre mostra o selo "simulação", e o botão explica que os valores são fictícios, junto com o disclaimer. Nenhum ativo real (ticker) é citado, para não parecer recomendação.
+- **Fase 3:** o contador passa a somar as posições reais do jogador com cotações da B3 (`MarketDataProvider` + brapi.dev), atualizadas por um job diário. `config/wealth.ts` vira as faixas de nível por valor investido.
+
+## 015: Testes e2e em pasta de build separada (2026-11-16)
+
+- **Decisão:** `next.config.ts` aceita `NEXT_DIST_DIR`, e o Playwright usa `.next-e2e`.
+- **Por quê:** o Next 16 só permite um `next dev` por pasta de build. Assim os testes rodam mesmo com o `npm run dev` aberto.

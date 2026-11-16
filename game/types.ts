@@ -21,6 +21,13 @@ export interface CityTap {
   buildingId: string | null;
 }
 
+/** Texto que sobe flutuando de uma construção (ex.: "+1,20%"). */
+export interface CityPulse {
+  id: string;
+  text: string;
+  positive: boolean;
+}
+
 export interface CityGameCallbacks {
   onReady: () => void;
   onTap: (tap: CityTap) => void;
@@ -28,5 +35,6 @@ export interface CityGameCallbacks {
 
 export interface CityGameHandle {
   setView: (view: CityView) => void;
+  pulse: (events: readonly CityPulse[]) => void;
   destroy: () => void;
 }
