@@ -142,3 +142,21 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
 - **Espelho ativo → item:** cada posição vira um lote. O tipo vem da categoria e a variedade vem do setor ou do ativo (ex.: agro → milho, soja, café, laranja; FIIs → residencial, galpão, shopping; ETF → bosque com várias espécies, que representa a diversificação). Será feito na Fase 3.
 - **Faixa de patrimônio no onboarding:** opcional ("prefiro não dizer"). Guardamos só a faixa (`profiles.wealth_band`), que só o próprio jogador vê. Serve para montar a cidade inicial antes de existir a carteira.
 - **Visitar vizinhos:** só para olhar, sem valores em R$ (a não ser com autorização). Fica na Fase 5.
+
+## 021: Dados de mercado: listagem da brapi + job diário no Supabase (2026-11-17)
+
+- **Decisão:** a Edge Function `sync-market` busca a listagem completa da brapi (`/quote/list`, 3 páginas de 1000, ~2.300 ativos com fechamento, variação do dia, tipo e setor) e grava em `assets` e `asset_prices`. O `pg_cron` a chama de segunda a sexta às 22:30 UTC (19:30 em Brasília).
+- **Por quê:** o plano grátis da brapi permite só **1 ativo por consulta** de cotação, mas a listagem traz o mercado inteiro em 3 consultas por dia.
+- **Segurança:** o token da brapi fica só nos segredos das Edge Functions (`supabase secrets`). O app nunca chama a brapi: ele lê os preços do banco. A função só aceita chamadas com o cabeçalho `x-cron-secret`, cujo valor fica no Vault do banco (`cron_secret`) e nos segredos da função. A migration do agendamento não contém segredos.
+- **Dados públicos x privados:** `assets` e `asset_prices` podem ser lidos por qualquer jogador logado (são dados de mercado). Só o servidor escreve neles. Visitantes sem login não leem nada.
+- **Leitura robusta:** a função `parse.ts` é pura, testada pelo Vitest, e descarta itens malformados sem derrubar a sincronização. O teste pegou um bug real: um item `null` na lista quebraria tudo.
+- **Para refazer em outro projeto:** `supabase secrets set` (BRAPI_TOKEN, CRON_SECRET), `supabase functions deploy sync-market --use-api --no-verify-jwt` e criar no Vault os segredos `project_url` e `cron_secret`.
+
+## 022: Carteira manual e construções ligadas (2026-11-17)
+
+- **Decisão:** em `positions`, o jogador declara cada investimento: da bolsa (ticker + quantidade + preço médio) ou de renda fixa (nome + valor atual). Em `contributions` ficam os aportes. Cada posição nova cria uma construção ligada (`city_buildings.position_id`) no primeiro lugar livre perto do centro, seguindo o espelho da decisão 020 (`lib/market-data/classify.ts`). Apagar a posição apaga a construção e os aportes.
+- **Nível das construções ligadas:** calculado na tela a partir do valor (`levelForValue` → `artStage`), não gravado. Os botões de "modo teste" não aparecem nelas. Isso resolve o risco da decisão 012 para as construções ligadas. As construções sem ligação continuam em modo teste por enquanto.
+- **Limite honesto:** a carteira é **autodeclarada**, então o jogador pode declarar o que quiser. Por isso rankings e conquistas (Fases 4 e 5) devem usar comportamento (constância, diversificação) e percentuais, nunca valor absoluto. Isso já é regra do PROMPT.
+- **Busca neutra:** a busca de ativos é por código ou nome, em ordem alfabética, sem destaques nem "mais populares", para não parecer recomendação.
+- **Privacidade testada:** `tests/rls/portfolio.rls.test.ts` confirma, contra o banco real, que B não lê nem altera a carteira de A, não registra aporte na posição de A e não liga construção à posição de A.
+- **Next 16 e telas reaproveitadas:** ao voltar da carteira, a sessão é recarregada e o editor da cidade recomeça (`key={session.loadedAt}`). Sem isso, a cidade mostrava a lista antiga de construções.

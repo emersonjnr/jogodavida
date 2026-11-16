@@ -30,6 +30,20 @@ Jobs agendados (Supabase cron + Edge Functions)
 - **Fase 1 (cidade offline):** concluída. Rota `/cidade`.
 - **Fase 2 (contas, carreiras, onboarding):** concluída. Rotas `/comecar` (onboarding), `/conta` (conta, privacidade, LGPD), `/auth/callback` (volta do link do e-mail/Google) e `/termos`.
 
+- **Fase 3 (dados de mercado + carteira):** parte 1 concluída. Rota `/carteira`, job diário `sync-market`, espelho ativo → construção, níveis por valor, mudas por aporte.
+
+## Dados de mercado e carteira (Fase 3)
+
+```
+brapi.dev ──(3 consultas/dia)──► Edge Function sync-market ──► assets, asset_prices
+                                   ▲ pg_cron seg–sex 19:30 (BRT)
+App (navegador) ──► asset_latest_prices (view) + positions/contributions (RLS: só os próprios)
+     │
+     ├─ lib/market-data/classify.ts   ativo → construção, carreira e variedade (café, soja…)
+     ├─ lib/growth/growth.ts          valor → nível 1–10 → estágio de arte 1–5; cotas → densidade
+     └─ lib/portfolio/valuation.ts    valor, variação ponderada, lugar livre, mudas por aporte
+```
+
 ## Sessão do jogo (Fase 2)
 
 `components/game/useGameSession.ts` conecta tudo de uma vez: escolhe nuvem ou navegador, garante um usuário (login anônimo) e carrega cidade (`CityRepository`) e perfil (`ProfileRepository`). A cidade manda para `/comecar` quem ainda não terminou o onboarding. O login acontece só no navegador (cliente do Supabase com PKCE), e a proteção dos dados vem do RLS.

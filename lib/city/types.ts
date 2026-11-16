@@ -14,6 +14,11 @@ export interface PlacedBuilding {
   x: number;
   y: number;
   level: number;
+  /** Posição da carteira ligada (Fase 3). Sem ligação = construção de teste. */
+  positionId?: string | null;
+  /** Só para desenhar (não é salvo): variedade e densidade vindas do ativo. */
+  variety?: string | undefined;
+  density?: number | undefined;
 }
 
 export interface CityLayout {

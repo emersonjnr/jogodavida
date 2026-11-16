@@ -9,6 +9,11 @@ import {
 } from "@/lib/city/repository";
 import { SupabaseCityRepository } from "@/lib/city/supabase-repository";
 import type { PlacedBuilding } from "@/lib/city/types";
+import { PortfolioRepository } from "@/lib/portfolio/repository";
+import type {
+  ContributionRecord,
+  PortfolioPosition,
+} from "@/lib/portfolio/types";
 import {
   LocalProfileRepository,
   SupabaseProfileRepository,
@@ -33,8 +38,14 @@ export interface ReadySession {
   profileRepo: ProfileRepository;
   profile: Profile;
   initialBuildings: PlacedBuilding[];
+  /** Carteira (só na nuvem; null no modo offline). */
+  portfolio: PortfolioRepository | null;
+  positions: PortfolioPosition[];
+  contributions: ContributionRecord[];
   /** true = a nuvem falhou e caímos no modo offline. */
   fellBack: boolean;
+  /** Quando estes dados foram carregados (muda a cada recarga). */
+  loadedAt: number;
 }
 
 export type GameSession = { status: "loading" } | ReadySession;
@@ -50,7 +61,11 @@ async function connectLocal(fellBack: boolean): Promise<ReadySession> {
     profileRepo,
     profile: await profileRepo.get(),
     initialBuildings: await city.list(),
+    portfolio: null,
+    positions: [],
+    contributions: [],
     fellBack,
+    loadedAt: Date.now(),
   };
 }
 
@@ -66,10 +81,14 @@ export async function connectGame(): Promise<ReadySession> {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw error ?? new Error("no user");
     const profileRepo = new SupabaseProfileRepository(supabase, data.user.id);
-    const [profile, initialBuildings] = await Promise.all([
-      profileRepo.get(),
-      city.list(),
-    ]);
+    const portfolio = new PortfolioRepository(supabase);
+    const [profile, initialBuildings, positions, contributions] =
+      await Promise.all([
+        profileRepo.get(),
+        city.list(),
+        portfolio.listPositions(),
+        portfolio.listContributions(),
+      ]);
     return {
       status: "ready",
       supabase,
@@ -78,7 +97,11 @@ export async function connectGame(): Promise<ReadySession> {
       profileRepo,
       profile,
       initialBuildings,
+      portfolio,
+      positions,
+      contributions,
       fellBack: false,
+      loadedAt: Date.now(),
     };
   } catch (error) {
     console.error("game: cloud unavailable, using local storage", error);

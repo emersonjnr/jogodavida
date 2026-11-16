@@ -1,4 +1,4 @@
-import type { CityLayout } from "@/lib/city/types";
+import type { CityLayout, PlacedBuilding } from "@/lib/city/types";
 
 // "Contrato" entre a interface React e o jogo Phaser.
 // O React decide o que mostrar (CityView); o Phaser desenha e avisa os toques (CityGameCallbacks).
@@ -12,6 +12,8 @@ export interface CityView {
   layout: CityLayout;
   mode: CityMode;
   selectedId: string | null;
+  /** Desenhados, mas sem toque nem regras de posição (ex.: mudas de aporte). */
+  extras?: PlacedBuilding[];
 }
 
 export interface CityTap {

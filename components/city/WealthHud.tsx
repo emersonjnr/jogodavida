@@ -40,9 +40,12 @@ function AnimatedNumber({
 export function WealthHud({
   total,
   lastChange,
+  real = false,
 }: {
   total: number;
   lastChange: number;
+  /** true = carteira real declarada; false = simulação. */
+  real?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const up = lastChange >= 0;
@@ -79,8 +82,10 @@ export function WealthHud({
           {up ? "▲" : "▼"}{" "}
           {t("wealth.lastTick", { change: formatPct(lastChange) })}
         </span>
-        <span className="rounded bg-amber-100 px-1 text-amber-800">
-          {t("wealth.simulated")}
+        <span
+          className={`rounded px-1 ${real ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}
+        >
+          {real ? t("wealth.real") : t("wealth.simulated")}
         </span>
       </div>
       {open && (
@@ -88,7 +93,7 @@ export function WealthHud({
           role="dialog"
           className="absolute top-full right-0 z-10 mt-10 w-72 rounded-2xl bg-white p-3 text-sm text-gray-700 shadow-xl"
         >
-          <p>{t("wealth.info.body")}</p>
+          <p>{real ? t("wealth.realInfo") : t("wealth.info.body")}</p>
           <p className="mt-2 text-xs text-gray-500">{t("disclaimer.text")}</p>
         </div>
       )}

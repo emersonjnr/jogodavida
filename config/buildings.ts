@@ -17,6 +17,8 @@ export interface BuildingType {
   careerKey: MessageKey;
   kind: BuildingKind;
   footprint: Footprint;
+  /** true = gerada pelo jogo (ex.: mudas de aporte); não aparece na paleta. */
+  virtual?: boolean;
   /** Nome de cada nível (1 a 5), só para construções de investimento. */
   levelNameKeys?: readonly [
     MessageKey,
@@ -83,6 +85,42 @@ export const BUILDING_TYPES: readonly BuildingType[] = [
       "level.stall.4",
       "level.stall.5",
     ],
+  },
+  {
+    slug: "grove",
+    nameKey: "building.grove",
+    careerKey: "career.tech",
+    kind: "investment",
+    footprint: { w: 2, h: 2 },
+    levelNameKeys: [
+      "level.grove.1",
+      "level.grove.2",
+      "level.grove.3",
+      "level.grove.4",
+      "level.grove.5",
+    ],
+  },
+  {
+    slug: "office",
+    nameKey: "building.office",
+    careerKey: "career.industrial",
+    kind: "investment",
+    footprint: { w: 1, h: 1 },
+    levelNameKeys: [
+      "level.office.1",
+      "level.office.2",
+      "level.office.3",
+      "level.office.4",
+      "level.office.5",
+    ],
+  },
+  {
+    slug: "seedling",
+    nameKey: "building.seedling",
+    careerKey: "career.decor",
+    kind: "decor",
+    virtual: true,
+    footprint: { w: 1, h: 1 },
   },
   {
     slug: "tree",

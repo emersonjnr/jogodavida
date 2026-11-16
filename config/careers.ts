@@ -141,8 +141,8 @@ export function isChoosableCareer(slug: string): boolean {
 export function unlockedBuildingSlugs(mainCareer: string | null): string[] {
   const careers = CAREERS.filter((c) => c.mandatory || c.slug === mainCareer);
   const fromCareers = careers.flatMap((c) => c.buildings);
-  const decor = BUILDING_TYPES.filter((t) => t.kind === "decor").map(
-    (t) => t.slug,
-  );
+  const decor = BUILDING_TYPES.filter(
+    (t) => t.kind === "decor" && !t.virtual,
+  ).map((t) => t.slug);
   return [...new Set([...fromCareers, ...decor])];
 }

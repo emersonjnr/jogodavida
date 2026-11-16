@@ -44,6 +44,8 @@ interface Sprite {
   /** Posição do Graphics no mundo (centro do chão da construção). */
   anchor: Point;
   building: PlacedBuilding;
+  /** true = só enfeite gerado pelo jogo (não recebe toque). */
+  extra: boolean;
 }
 
 function anchorOf(type: string, x: number, y: number): Point {
@@ -176,7 +178,10 @@ export class CityScene extends Phaser.Scene {
     this.gridGfx.setVisible(mode.kind !== "view");
 
     const alive = new Set<string>();
-    for (const b of layout.buildings) {
+    // Extras (ex.: mudas de aporte) são desenhados, mas não dá para tocar neles.
+    const extras = this.view.extras ?? [];
+    const extraIds = new Set(extras.map((e) => e.id));
+    for (const b of [...layout.buildings, ...extras]) {
       alive.add(b.id);
       const links = isRoad(b.type) ? roadLinks(layout, b.x, b.y, isRoad) : null;
       const moving = mode.kind === "move" && mode.id === b.id;
@@ -187,6 +192,8 @@ export class CityScene extends Phaser.Scene {
         b.y,
         links ? linksKey(links) : "",
         moving,
+        b.variety ?? "",
+        b.density ?? "",
       ].join("|");
       const previous = this.sprites.get(b.id);
       if (previous?.key === key) continue;
@@ -203,8 +210,17 @@ export class CityScene extends Phaser.Scene {
       const art = drawBuilding(pen, b.type, b.level, {
         seed: hashString(b.id),
         links,
+        variety: b.variety,
+        density: b.density,
       });
-      this.sprites.set(b.id, { gfx, key, art, anchor, building: b });
+      this.sprites.set(b.id, {
+        gfx,
+        key,
+        art,
+        anchor,
+        building: b,
+        extra: extraIds.has(b.id),
+      });
 
       if (!previous) this.popIn(gfx);
       else if (previous.building.level !== b.level) this.bounce(gfx);
@@ -461,7 +477,8 @@ export class CityScene extends Phaser.Scene {
     const front = [...this.sprites.values()].sort(
       (a, b) => b.gfx.depth - a.gfx.depth,
     );
-    const hit = front.find(({ building: b, art }) => {
+    const hit = front.find(({ building: b, art, extra }) => {
+      if (extra) return false;
       const fp = footprintOf(b.type);
       return pointInPolygon(
         world,

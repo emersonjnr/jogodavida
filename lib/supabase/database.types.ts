@@ -57,6 +57,71 @@ export type Database = {
         };
         Relationships: [];
       };
+      asset_prices: {
+        Row: {
+          change_pct: number | null;
+          close: number;
+          price_date: string;
+          ticker: string;
+        };
+        Insert: {
+          change_pct?: number | null;
+          close: number;
+          price_date: string;
+          ticker: string;
+        };
+        Update: {
+          change_pct?: number | null;
+          close?: number;
+          price_date?: string;
+          ticker?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asset_prices_ticker_fkey";
+            columns: ["ticker"];
+            isOneToOne: false;
+            referencedRelation: "assets";
+            referencedColumns: ["ticker"];
+          },
+        ];
+      };
+      assets: {
+        Row: {
+          active: boolean;
+          asset_type: string;
+          logo_url: string | null;
+          name: string;
+          sector: string | null;
+          sub_type: string | null;
+          subsector: string | null;
+          ticker: string;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          asset_type: string;
+          logo_url?: string | null;
+          name: string;
+          sector?: string | null;
+          sub_type?: string | null;
+          subsector?: string | null;
+          ticker: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          asset_type?: string;
+          logo_url?: string | null;
+          name?: string;
+          sector?: string | null;
+          sub_type?: string | null;
+          subsector?: string | null;
+          ticker?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       city_buildings: {
         Row: {
           building_type: string;
@@ -66,6 +131,7 @@ export type Database = {
           grid_y: number;
           id: string;
           linked_position_ids: string[];
+          position_id: string | null;
           updated_at: string;
           user_id: string;
         };
@@ -77,6 +143,7 @@ export type Database = {
           grid_y: number;
           id?: string;
           linked_position_ids?: string[];
+          position_id?: string | null;
           updated_at?: string;
           user_id?: string;
         };
@@ -88,10 +155,104 @@ export type Database = {
           grid_y?: number;
           id?: string;
           linked_position_ids?: string[];
+          position_id?: string | null;
           updated_at?: string;
           user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "city_buildings_position_id_fkey";
+            columns: ["position_id"];
+            isOneToOne: true;
+            referencedRelation: "positions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contributions: {
+        Row: {
+          amount: number;
+          contributed_on: string;
+          created_at: string;
+          id: string;
+          position_id: string;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          contributed_on?: string;
+          created_at?: string;
+          id?: string;
+          position_id: string;
+          user_id?: string;
+        };
+        Update: {
+          amount?: number;
+          contributed_on?: string;
+          created_at?: string;
+          id?: string;
+          position_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contributions_position_id_fkey";
+            columns: ["position_id"];
+            isOneToOne: false;
+            referencedRelation: "positions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      positions: {
+        Row: {
+          average_price: number | null;
+          created_at: string;
+          fixed_value: number | null;
+          id: string;
+          kind: string;
+          label: string | null;
+          quantity: number | null;
+          source: string;
+          ticker: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          average_price?: number | null;
+          created_at?: string;
+          fixed_value?: number | null;
+          id?: string;
+          kind: string;
+          label?: string | null;
+          quantity?: number | null;
+          source?: string;
+          ticker?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          average_price?: number | null;
+          created_at?: string;
+          fixed_value?: number | null;
+          id?: string;
+          kind?: string;
+          label?: string | null;
+          quantity?: number | null;
+          source?: string;
+          ticker?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "positions_ticker_fkey";
+            columns: ["ticker"];
+            isOneToOne: false;
+            referencedRelation: "assets";
+            referencedColumns: ["ticker"];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -140,7 +301,23 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      asset_latest_prices: {
+        Row: {
+          change_pct: number | null;
+          close: number | null;
+          price_date: string | null;
+          ticker: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asset_prices_ticker_fkey";
+            columns: ["ticker"];
+            isOneToOne: false;
+            referencedRelation: "assets";
+            referencedColumns: ["ticker"];
+          },
+        ];
+      };
     };
     Functions: {
       delete_my_account: { Args: never; Returns: undefined };

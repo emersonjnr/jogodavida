@@ -11,6 +11,32 @@ export function BuildingIcon({ slug }: { slug: string }) {
 }
 
 const ICONS: Record<string, React.ReactNode> = {
+  grove: (
+    <>
+      <rect x="18" y="26" width="3" height="10" fill="#7b5233" />
+      <circle cx="12" cy="22" r="7" fill="#3a8f3e" />
+      <path d="M26 30 L32 10 L38 30 Z" fill="#2e7d4f" />
+      <circle cx="20" cy="18" r="8" fill="#f29bbd" />
+      <circle cx="17" cy="15" r="2.5" fill="#ffffff" opacity="0.5" />
+    </>
+  ),
+  office: (
+    <>
+      <rect x="11" y="6" width="18" height="30" fill="#5f9fd1" />
+      {[10, 16, 22, 28].map((y) => (
+        <rect key={y} x="14" y={y} width="12" height="3" fill="#d6ecfa" />
+      ))}
+      <rect x="11" y="6" width="18" height="2.5" fill="#e74c3c" />
+    </>
+  ),
+  seedling: (
+    <>
+      <ellipse cx="20" cy="33" rx="10" ry="3.5" fill="#8a5a33" />
+      <path d="M20 33 V20" stroke="#5b8f2e" strokeWidth="2.5" />
+      <ellipse cx="15" cy="20" rx="6" ry="3.5" fill="#7cc456" />
+      <ellipse cx="25" cy="17" rx="6" ry="3.5" fill="#9ccc65" />
+    </>
+  ),
   vault: (
     <>
       <rect x="7" y="9" width="24" height="24" rx="3" fill="#7f8c99" />

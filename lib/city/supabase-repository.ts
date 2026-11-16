@@ -12,9 +12,10 @@ type Row = {
   grid_x: number;
   grid_y: number;
   current_level: number;
+  position_id: string | null;
 };
 
-const COLUMNS = "id, building_type, grid_x, grid_y, current_level";
+const COLUMNS = "id, building_type, grid_x, grid_y, current_level, position_id";
 
 function fromRow(row: Row): PlacedBuilding {
   return {
@@ -23,6 +24,7 @@ function fromRow(row: Row): PlacedBuilding {
     x: row.grid_x,
     y: row.grid_y,
     level: row.current_level,
+    positionId: row.position_id,
   };
 }
 
@@ -59,6 +61,7 @@ export class SupabaseCityRepository implements CityRepository {
       grid_x: b.x,
       grid_y: b.y,
       current_level: b.level,
+      position_id: b.positionId ?? null,
     });
     if (error) throw error;
   }

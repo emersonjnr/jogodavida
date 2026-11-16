@@ -33,6 +33,8 @@ const PULSES_PER_TICK = 3;
 export function useDemoMarket(
   buildings: readonly PlacedBuilding[],
   onPulse: (events: CityPulse[]) => void,
+  /** false = não simula (o jogador já tem carteira real). */
+  enabled = true,
 ): DemoMarket {
   const [state, setState] = useState<MarketState>({
     factors: new Map(),
@@ -50,6 +52,7 @@ export function useDemoMarket(
   });
 
   useEffect(() => {
+    if (!enabled) return;
     const timer = setInterval(() => {
       const holdings = buildingsRef.current.filter((b) => isInvestment(b.type));
       const factors = factorsRef.current;
@@ -80,7 +83,7 @@ export function useDemoMarket(
       );
     }, DEMO_TICK_MS);
     return () => clearInterval(timer);
-  }, []);
+  }, [enabled]);
 
   const holdings = buildings.filter((b) => isInvestment(b.type));
   return {

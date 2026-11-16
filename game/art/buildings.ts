@@ -26,6 +26,10 @@ export interface ArtContext {
   seed: number;
   /** Conexões da rua com os vizinhos (só para ruas). */
   links: RoadLinks | null;
+  /** Variedade (ex.: "coffee" numa fazenda, estilo de um prédio comercial). */
+  variety?: string | undefined;
+  /** Densidade visual 0,2–1 (vem da quantidade de cotas; só aparência). */
+  density?: number | undefined;
 }
 
 const C = {
@@ -78,7 +82,19 @@ export function drawBuilding(
     case "vault":
       return drawVault(pen, level);
     case "garden":
-      return drawFarm(pen, level, ctx.seed);
+      return drawFarm(
+        pen,
+        level,
+        ctx.seed,
+        ctx.variety ?? "corn",
+        ctx.density ?? 1,
+      );
+    case "grove":
+      return drawGrove(pen, level, ctx.seed, ctx.density ?? 1);
+    case "office":
+      return drawOffice(pen, level, ctx.seed, ctx.variety ?? "glass");
+    case "seedling":
+      return drawSeedling(pen, ctx.seed);
     case "house":
       return drawHouse(pen, level, ctx.seed);
     case "stall":
@@ -288,20 +304,30 @@ function coinStack(pen: IsoPen, u: number, v: number, n: number): void {
 
 // ======================= FAZENDA (Fazendeiro: agro) =======================
 
-function drawFarm(pen: IsoPen, level: number, seed: number): ArtResult {
+function drawFarm(
+  pen: IsoPen,
+  level: number,
+  seed: number,
+  crop: string,
+  density: number,
+): ArtResult {
   const rand = seeded(seed);
   const smoke: Point[] = [];
+  // Mais cotas = plantação mais cheia (só aparência; decisão 020).
+  let step = 0.46 - 0.16 * Math.min(1, Math.max(0.2, density));
+  if (crop === "orange") step = Math.max(step, 0.46);
+  const grow = (u: number, v: number, stage: number) =>
+    plant(pen, u, v, stage, crop, rand);
 
   if (level <= 3) {
     soil(pen, 0.08, 0.08, 1.84, 1.84);
     if (level === 3) fenceBack(pen, 0.04, 0.04, 1.92, 1.92);
-    const spots = plantGrid(0.08, 0.08, 1.84, 1.84, 0.3);
-    for (const s of spots) {
+    for (const s of plantGrid(0.08, 0.08, 1.84, 1.84, step)) {
       if (level === 1) {
-        if (Math.round(s.v / 0.3) % 2 === 0) cabbage(pen, s.u, s.v);
+        if (Math.round(s.v / step) % 2 === 0) cabbage(pen, s.u, s.v);
         else carrot(pen, s.u, s.v);
       } else {
-        corn(pen, s.u, s.v, level === 2 ? 0.5 : 0.95 + rand() * 0.05);
+        grow(s.u, s.v, level === 2 ? 0.5 : 0.95 + rand() * 0.05);
       }
     }
     if (level === 3) {
@@ -315,10 +341,10 @@ function drawFarm(pen: IsoPen, level: number, seed: number): ArtResult {
     };
   }
 
-  // Celeiro (4) e Silo (5): construção ao fundo + milharal na frente
+  // Celeiro (4) e Silo (5): construção ao fundo + plantação na frente
   barn(pen, 0, 0, 1, 1);
   soil(pen, 0.06, 1.06, 0.88, 0.88);
-  const left = plantGrid(0.06, 1.06, 0.88, 0.88, 0.3);
+  const left = plantGrid(0.06, 1.06, 0.88, 0.88, step);
   if (level === 5) {
     pen.shadow(1.15, 0.15, 0.7, 0.7);
     pen.cylinder(1.5, 0.5, 0, 13, 46, C.silo);
@@ -329,14 +355,229 @@ function drawFarm(pen: IsoPen, level: number, seed: number): ArtResult {
     pen.dome(1.5, 0.5, 46, 13, 0xa9b2bb);
   } else {
     soil(pen, 1.06, 0.06, 0.88, 0.88);
-    for (const s of plantGrid(1.06, 0.06, 0.88, 0.88, 0.3))
-      corn(pen, s.u, s.v, 0.95);
+    for (const s of plantGrid(1.06, 0.06, 0.88, 0.88, step))
+      grow(s.u, s.v, 0.95);
   }
-  for (const s of left) corn(pen, s.u, s.v, 0.95);
+  for (const s of left) grow(s.u, s.v, 0.95);
   soil(pen, 1.06, 1.06, 0.88, 0.88);
-  for (const s of plantGrid(1.06, 1.06, 0.88, 0.88, 0.3))
-    corn(pen, s.u, s.v, 0.95);
+  for (const s of plantGrid(1.06, 1.06, 0.88, 0.88, step)) grow(s.u, s.v, 0.95);
   return { height: level === 5 ? 64 : 40, smoke, sparkle: [] };
+}
+
+/** Planta da variedade escolhida (o "espelho" do ativo). */
+function plant(
+  pen: IsoPen,
+  u: number,
+  v: number,
+  stage: number,
+  crop: string,
+  rand: () => number,
+): void {
+  switch (crop) {
+    case "soy":
+      return soy(pen, u, v, stage, rand);
+    case "coffee":
+      return coffee(pen, u, v, stage, rand);
+    case "orange":
+      return orangeTree(pen, u, v, stage, rand);
+    default:
+      return corn(pen, u, v, stage);
+  }
+}
+
+/** Soja: moita baixa e cheia, com vagens quando madura. */
+function soy(
+  pen: IsoPen,
+  u: number,
+  v: number,
+  stage: number,
+  rand: () => number,
+): void {
+  const b = pen.p(u, v);
+  const r = 3 + 3 * stage;
+  pen.circle(0x3f8a2c, { x: b.x - r * 0.6, y: b.y - r * 0.8 }, r * 0.8);
+  pen.circle(0x5aa83a, { x: b.x + r * 0.5, y: b.y - r * 0.9 }, r * 0.8);
+  pen.circle(0x7cc456, { x: b.x, y: b.y - r * 1.4 }, r * 0.75);
+  if (stage >= 0.7) {
+    for (let i = 0; i < 3; i++) {
+      pen.ellipse(
+        0xc9b36a,
+        { x: b.x - 3 + rand() * 6, y: b.y - r * (0.6 + rand()) },
+        2,
+        4,
+      );
+    }
+  }
+}
+
+/** Café: arbusto em cone, verde-escuro, com frutinhas vermelhas quando maduro. */
+function coffee(
+  pen: IsoPen,
+  u: number,
+  v: number,
+  stage: number,
+  rand: () => number,
+): void {
+  const b = pen.p(u, v);
+  const h = 8 + 14 * stage;
+  pen.tri(
+    0x2f6b2f,
+    { x: b.x - 6, y: b.y - 1 },
+    { x: b.x, y: b.y - 1 },
+    { x: b.x, y: b.y - h },
+  );
+  pen.tri(
+    0x245a26,
+    { x: b.x, y: b.y - 1 },
+    { x: b.x + 6, y: b.y - 1 },
+    { x: b.x, y: b.y - h },
+  );
+  if (stage >= 0.7) {
+    for (let i = 0; i < 5; i++) {
+      pen.circle(
+        rand() < 0.7 ? 0xc0392b : 0x7cb342,
+        { x: b.x - 4 + rand() * 8, y: b.y - 3 - rand() * (h - 6) },
+        1.3,
+      );
+    }
+  }
+}
+
+/** Laranjeira: arvorezinha com copa redonda e laranjas. */
+function orangeTree(
+  pen: IsoPen,
+  u: number,
+  v: number,
+  stage: number,
+  rand: () => number,
+): void {
+  const b = pen.p(u, v);
+  const h = 6 + 8 * stage;
+  const r = 4 + 5 * stage;
+  pen.ellipse(0x1b3a1f, { x: b.x + 2, y: b.y }, r * 2.2, r * 0.8, 0.15);
+  pen.line(C.trunk, b, { x: b.x, y: b.y - h }, 2.5);
+  pen.circle(0x2e7d32, { x: b.x + 1.5, y: b.y - h - r * 0.6 }, r);
+  pen.circle(0x43a047, { x: b.x - 1, y: b.y - h - r * 0.8 }, r * 0.85);
+  if (stage >= 0.7) {
+    for (let i = 0; i < 5; i++) {
+      pen.circle(
+        0xfb8c00,
+        { x: b.x - r + rand() * r * 2, y: b.y - h - r * (0.2 + rand() * 1.1) },
+        1.6,
+      );
+    }
+  }
+}
+
+/** Bosque (ETF): várias espécies juntas, representando a diversificação. Mais nível = mais árvores. */
+function drawGrove(
+  pen: IsoPen,
+  level: number,
+  seed: number,
+  density: number,
+): ArtResult {
+  const rand = seeded(seed);
+  const p = pen.p.bind(pen);
+  pen.poly(0x6fbf5a, [
+    p(0.05, 0.05),
+    p(1.95, 0.05),
+    p(1.95, 1.95),
+    p(0.05, 1.95),
+  ]);
+  // trilha de terra no meio
+  pen.poly(
+    0xd9c08a,
+    [p(0.9, 0.05), p(1.1, 0.05), p(1.1, 1.95), p(0.9, 1.95)],
+    0.8,
+  );
+  const count = Math.round((3 + level * 3) * (0.6 + 0.4 * density));
+  const spots = Array.from({ length: count }, () => ({
+    u: 0.2 + rand() * 1.6,
+    v: 0.2 + rand() * 1.6,
+  }))
+    .filter((s) => s.u < 0.85 || s.u > 1.15)
+    .sort((a, b) => a.u + a.v - (b.u + b.v));
+  const kinds = [0x3a8f3e, 0x2e7d4f, 0xf29bbd, 0x7cb342, 0xe0a030];
+  for (const [i, s] of spots.entries()) {
+    const b = p(s.u, s.v);
+    const color = kinds[(seed + i) % kinds.length]!;
+    const size = 5 + rand() * 3 + level;
+    pen.ellipse(0x1b3a1f, { x: b.x + 3, y: b.y }, size * 2, size * 0.7, 0.15);
+    pen.line(C.trunk, b, { x: b.x, y: b.y - 7 }, 2);
+    if (color === 0x2e7d4f) {
+      pen.tri(
+        color,
+        { x: b.x - size, y: b.y - 5 },
+        { x: b.x + size, y: b.y - 5 },
+        { x: b.x, y: b.y - 5 - size * 2.4 },
+      );
+    } else {
+      pen.circle(color, { x: b.x, y: b.y - 7 - size * 0.8 }, size);
+      pen.circle(
+        0xffffff,
+        { x: b.x - size * 0.35, y: b.y - 7 - size * 1.2 },
+        size * 0.25,
+        0.3,
+      );
+    }
+  }
+  if (level >= 4) {
+    // banco de praça e poste
+    pen.box(1.2, 1.6, 0, 0.3, 0.08, 4, C.wood);
+    const lamp = p(0.8, 1.7);
+    pen.line(C.dark, lamp, { x: lamp.x, y: lamp.y - 20 }, 1.5);
+    pen.circle(0xfff3b0, { x: lamp.x, y: lamp.y - 21 }, 2.5);
+  }
+  return { height: 22 + level * 3, smoke: [], sparkle: [] };
+}
+
+/** Prédio comercial (bancos, energia, indústria, tecnologia...): cresce em andares. */
+function drawOffice(
+  pen: IsoPen,
+  level: number,
+  seed: number,
+  style: string,
+): ArtResult {
+  const palette: Record<string, { wall: number; top: number; glass: number }> =
+    {
+      glass: { wall: 0x5f9fd1, top: 0x8cc0e6, glass: 0xd6ecfa },
+      brick: { wall: 0xb8664d, top: 0x9c5643, glass: 0x8fd0f0 },
+      stone: { wall: 0xcfc6b8, top: 0xb7ad9e, glass: 0x8fd0f0 },
+    };
+  const c = palette[style] ?? palette.glass!;
+  const h = [18, 30, 46, 66, 90][Math.min(5, Math.max(1, level)) - 1]!;
+  const floors = Math.max(2, Math.round(h / 9));
+  pen.shadow(0.14, 0.14, 0.72, 0.72);
+  pen.box(0.14, 0.14, 0, 0.72, 0.72, h, c.wall, { top: c.top });
+  pen.windows(
+    { u: 0.14, v: 0.14, z: 4, w: 0.72, d: 0.72, h: h - 4 },
+    { floors, left: 3, right: 3, color: c.glass },
+  );
+  pen.onLeft(0x37474f, 0.86, 0.42, 0.58, 0, 8);
+  // faixa colorida da "empresa" (varia por ativo)
+  const accent = pick(AWNINGS, seed);
+  pen.onLeft(accent, 0.86, 0.14, 0.86, h - 4, h - 1);
+  pen.onRight(shade(accent, 0.8), 0.86, 0.14, 0.86, h - 4, h - 1);
+  if (level >= 3) pen.box(0.3, 0.3, h, 0.25, 0.25, 6, C.steel);
+  if (level >= 5) {
+    const tip = pen.p(0.6, 0.6, h);
+    pen.line(C.dark, tip, { x: tip.x, y: tip.y - 16 }, 1.5);
+    pen.circle(0xff3b30, { x: tip.x, y: tip.y - 16 }, 2);
+  }
+  return { height: h + (level >= 5 ? 18 : 8), smoke: [], sparkle: [] };
+}
+
+/** Muda de aporte: arvorezinha recém-plantada com estaca (uma por mês com aporte). */
+function drawSeedling(pen: IsoPen, seed: number): ArtResult {
+  const b = pen.p(0.5, 0.5);
+  pen.ellipse(C.soil, b, 16, 7);
+  pen.line(C.woodTop, b, { x: b.x + 4, y: b.y - 14 }, 1.5);
+  pen.line(C.stalk, b, { x: b.x, y: b.y - 10 }, 2);
+  const leaf = seed % 2 === 0 ? 0x7cc456 : 0x9ccc65;
+  pen.ellipse(leaf, { x: b.x - 3.5, y: b.y - 10 }, 7, 4);
+  pen.ellipse(shade(leaf, 0.85), { x: b.x + 3.5, y: b.y - 12 }, 7, 4);
+  if (seed % 3 === 0) pen.circle(0xff8fab, { x: b.x - 6, y: b.y - 2 }, 1.6);
+  return { height: 16, smoke: [], sparkle: [] };
 }
 
 /** Posições de plantio em fileiras, já ordenadas do fundo para a frente. */

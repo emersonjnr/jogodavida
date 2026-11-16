@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   BUILDING_TYPES,
@@ -31,6 +31,20 @@ import { formatBRL, formatPct } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { newId } from "@/lib/id";
 import { holdingValue } from "@/lib/wealth/simulate";
+import { MAX_GROWTH_LEVEL } from "@/config/growth";
+import {
+  artStage,
+  densityForQuantity,
+  levelForValue,
+  progressToNextLevel,
+} from "@/lib/growth/growth";
+import type { PortfolioPosition } from "@/lib/portfolio/types";
+import {
+  dayChange,
+  positionValue,
+  seedlingExtras,
+  summarize,
+} from "@/lib/portfolio/valuation";
 
 import { getCareer, unlockedBuildingSlugs } from "@/config/careers";
 import { currentQuest, nextTip } from "@/config/mentor";
@@ -69,7 +83,24 @@ export function CityScreen() {
       </div>
     );
   }
-  return <CityEditor session={session} />;
+  // O Next 16 reaproveita esta tela ao voltar de outra página e a sessão é recarregada.
+  // A `key` faz o editor recomeçar com os dados novos (ex.: investimentos recém-adicionados).
+  return <CityEditor key={session.loadedAt} session={session} />;
+}
+
+/** Construção ligada a um investimento: nível, variedade e densidade vêm da carteira. */
+function decorate(
+  b: PlacedBuilding,
+  positions: ReadonlyMap<string, PortfolioPosition>,
+): PlacedBuilding {
+  const p = b.positionId ? positions.get(b.positionId) : undefined;
+  if (!p) return b;
+  return {
+    ...b,
+    level: artStage(levelForValue(positionValue(p))),
+    variety: p.mirror.variety,
+    density: p.kind === "market" ? densityForQuantity(p.quantity ?? 0) : 1,
+  };
 }
 
 function countLabel(count: number): string {
@@ -83,6 +114,12 @@ const BUTTON =
 
 function CityEditor({ session }: { session: ReadySession }) {
   const { city: repo, initialBuildings: initial, fellBack, profile } = session;
+  const positionsById = useMemo(
+    () => new Map(session.positions.map((p) => [p.id, p])),
+    [session.positions],
+  );
+  const hasPortfolio = session.positions.length > 0;
+  const summary = summarize(session.positions);
   const unlocked = unlockedBuildingSlugs(profile.mainCareer);
   const career = getCareer(profile.mainCareer);
   const [tip, setTip] = useState<MessageKey | null>(null);
@@ -111,7 +148,19 @@ function CityEditor({ session }: { session: ReadySession }) {
     (events: CityPulse[]) => gameRef.current?.pulse(events),
     [],
   );
-  const market = useDemoMarket(layout.buildings, onPulse);
+  // Sem carteira, o contador usa a simulação; com carteira, os valores reais.
+  const market = useDemoMarket(layout.buildings, onPulse, !hasPortfolio);
+  const displayLayout = useMemo<CityLayout>(
+    () => ({
+      ...layout,
+      buildings: layout.buildings.map((b) => decorate(b, positionsById)),
+    }),
+    [layout, positionsById],
+  );
+  const extras = useMemo(
+    () => seedlingExtras(session.contributions, layout, footprintOf),
+    [session.contributions, layout],
+  );
 
   const selected = layout.buildings.find((b) => b.id === selectedId) ?? null;
   const quest = currentQuest(
@@ -208,9 +257,10 @@ function CityEditor({ session }: { session: ReadySession }) {
   }, [apply, layout, mode, repo]);
 
   // Última versão do que o jogo deve mostrar (usada quando um jogo novo fica pronto).
-  const viewRef = useRef({ layout, mode, selectedId });
+  const viewRef = useRef({ layout: displayLayout, mode, selectedId, extras });
+  const pulsedRef = useRef(false);
   useEffect(() => {
-    viewRef.current = { layout, mode, selectedId };
+    viewRef.current = { layout: displayLayout, mode, selectedId, extras };
   });
 
   // Cria o jogo Phaser (import dinâmico: só no navegador).
@@ -238,13 +288,34 @@ function CityEditor({ session }: { session: ReadySession }) {
       gameRef.current?.destroy();
       gameRef.current = null;
       setGameReady(false);
+      pulsedRef.current = false;
     };
   }, []);
 
   // Sempre que o estado muda, manda o jogo redesenhar.
   useEffect(() => {
-    if (gameReady) gameRef.current?.setView({ layout, mode, selectedId });
-  }, [gameReady, layout, mode, selectedId]);
+    if (gameReady)
+      gameRef.current?.setView({
+        layout: displayLayout,
+        mode,
+        selectedId,
+        extras,
+      });
+  }, [gameReady, displayLayout, mode, selectedId, extras]);
+
+  // Ao abrir a cidade, cada investimento mostra a variação do último pregão (uma vez).
+  useEffect(() => {
+    if (!gameReady || !hasPortfolio || pulsedRef.current) return;
+    pulsedRef.current = true;
+    const pulses = displayLayout.buildings.flatMap((b) => {
+      const p = b.positionId ? positionsById.get(b.positionId) : undefined;
+      if (!p || p.kind !== "market" || p.changePct === null) return [];
+      const change = dayChange(p);
+      return [{ id: b.id, text: formatPct(change), positive: change >= 0 }];
+    });
+    const timer = setTimeout(() => gameRef.current?.pulse(pulses), 700);
+    return () => clearTimeout(timer);
+  }, [gameReady, hasPortfolio, displayLayout, positionsById]);
 
   // Mensagens somem sozinhas depois de alguns segundos.
   useEffect(() => {
@@ -301,14 +372,23 @@ function CityEditor({ session }: { session: ReadySession }) {
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col items-start gap-2">
             <div className="flex flex-col items-start gap-2 sm:flex-row">
-              <Link
-                href="/conta"
-                aria-label={t("account.title")}
-                className="pointer-events-auto rounded-full border-2 border-white bg-sky-100 shadow-lg"
-                data-testid="account-link"
-              >
-                <AvatarView avatar={profile.avatar} size={44} />
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/conta"
+                  aria-label={t("account.title")}
+                  className="pointer-events-auto rounded-full border-2 border-white bg-sky-100 shadow-lg"
+                  data-testid="account-link"
+                >
+                  <AvatarView avatar={profile.avatar} size={44} />
+                </Link>
+                <Link
+                  href="/carteira"
+                  className="pointer-events-auto rounded-full border-2 border-white bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white shadow-lg"
+                  data-testid="portfolio-link"
+                >
+                  {t("portfolio.open")}
+                </Link>
+              </div>
               <div
                 className="pointer-events-auto max-w-[42vw] rounded-2xl border-2 border-white/70 bg-white/90 px-3 py-1.5 text-xs text-gray-800 shadow-lg sm:max-w-none sm:text-sm"
                 data-testid="city-status"
@@ -336,7 +416,11 @@ function CityEditor({ session }: { session: ReadySession }) {
               </div>
             )}
           </div>
-          <WealthHud total={market.total} lastChange={market.lastChange} />
+          <WealthHud
+            total={hasPortfolio ? summary.total : market.total}
+            lastChange={hasPortfolio ? summary.dayChange : market.lastChange}
+            real={hasPortfolio}
+          />
         </div>
 
         <div className="pointer-events-none mx-auto flex w-full max-w-2xl flex-col gap-2">
@@ -392,6 +476,11 @@ function CityEditor({ session }: { session: ReadySession }) {
             ) : selected ? (
               <SelectedPanel
                 building={selected}
+                position={
+                  selected.positionId
+                    ? (positionsById.get(selected.positionId) ?? null)
+                    : null
+                }
                 factor={market.factors.get(selected.id) ?? 1}
                 change={market.changes.get(selected.id) ?? 0}
                 confirmRemove={confirmRemove}
@@ -443,6 +532,7 @@ function CityEditor({ session }: { session: ReadySession }) {
 
 function SelectedPanel({
   building,
+  position,
   factor,
   change,
   confirmRemove,
@@ -452,6 +542,7 @@ function SelectedPanel({
   onClose,
 }: {
   building: PlacedBuilding;
+  position: PortfolioPosition | null;
   factor: number;
   change: number;
   confirmRemove: boolean;
@@ -461,6 +552,16 @@ function SelectedPanel({
   onClose: () => void;
 }) {
   const type = getBuildingType(building.type);
+  if (position) {
+    return (
+      <LinkedPanel
+        building={building}
+        position={position}
+        onMove={onMove}
+        onClose={onClose}
+      />
+    );
+  }
   const invest = type.kind === "investment";
   const levelKey = levelNameKey(building.type, building.level);
 
@@ -549,6 +650,90 @@ function SelectedPanel({
       {invest && (
         <p className="text-xs text-gray-500">{t("city.selected.testMode")}</p>
       )}
+    </div>
+  );
+}
+
+function LinkedPanel({
+  building,
+  position,
+  onMove,
+  onClose,
+}: {
+  building: PlacedBuilding;
+  position: PortfolioPosition;
+  onMove: () => void;
+  onClose: () => void;
+}) {
+  const type = getBuildingType(building.type);
+  const value = positionValue(position);
+  const level = levelForValue(value);
+  const levelKey = levelNameKey(building.type, artStage(level));
+  const change = dayChange(position);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <BuildingIcon slug={building.type} />
+        <div className="flex flex-1 flex-col leading-tight">
+          <span className="font-extrabold">
+            {t(type.nameKey)}
+            {levelKey && (
+              <span className="font-semibold text-gray-500">
+                {" "}
+                · {t(levelKey)}
+              </span>
+            )}
+          </span>
+          <span className="text-xs text-gray-600">
+            {t("city.selected.linked", {
+              name: position.ticker
+                ? `${position.ticker} · ${position.name}`
+                : position.name,
+            })}
+          </span>
+          <span className="text-xs text-gray-600">
+            {t("city.selected.realValue", { value: formatBRL(value) })}
+            {position.kind === "market" && (
+              <span className={change >= 0 ? "text-green-700" : "text-red-600"}>
+                {" "}
+                ({formatPct(change)})
+              </span>
+            )}
+          </span>
+        </div>
+        <span
+          className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800"
+          data-testid="selected-level"
+        >
+          {t("city.selected.growthLevel", { level, max: MAX_GROWTH_LEVEL })}
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+        <div
+          className="h-full rounded-full bg-emerald-500"
+          style={{ width: `${progressToNextLevel(value) * 100}%` }}
+        />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={`${BUTTON} bg-sky-100`}
+          onClick={onMove}
+        >
+          {t("city.selected.move")}
+        </button>
+        <Link href="/carteira" className={`${BUTTON} bg-emerald-100`}>
+          {t("portfolio.open")}
+        </Link>
+        <button
+          type="button"
+          className={`${BUTTON} ml-auto bg-gray-200`}
+          onClick={onClose}
+        >
+          {t("city.selected.close")}
+        </button>
+      </div>
+      <p className="text-xs text-gray-500">{t("city.selected.linkedHint")}</p>
     </div>
   );
 }
