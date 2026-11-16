@@ -14,9 +14,9 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "prepare": "husky",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:new": "supabase migration new",
-    "db:migrations": "supabase migration list"
+    "db:migrations": "supabase migration list --remote"
   },
   "dependencies": {
     "next": "16.4.6",
