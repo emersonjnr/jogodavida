@@ -100,40 +100,51 @@ async function refreshUser(
   userId: string,
 ): Promise<{ level: number; xp: number }> {
   {
-    const [profileRes, positionsRes, contribRes, dividendsRes, buildingsRes] =
-      await Promise.all([
-        admin
-          .from("profiles")
-          .select(
-            "username, avatar, main_career_id, onboarding_completed_at, created_at",
-          )
-          .eq("id", userId)
-          .single(),
-        admin
-          .from("positions")
-          .select(
-            "id, kind, ticker, quantity, fixed_value, created_at, assets(ticker, asset_type, sub_type, sector, subsector)",
-          )
-          .eq("user_id", userId),
-        admin
-          .from("contributions")
-          .select("position_id, contributed_on")
-          .eq("user_id", userId),
-        admin
-          .from("dividends")
-          .select("position_id, received_on")
-          .eq("user_id", userId),
-        admin
-          .from("city_buildings")
-          .select("building_type, grid_x, grid_y, current_level, position_id")
-          .eq("user_id", userId),
-      ]);
+    const [
+      profileRes,
+      positionsRes,
+      contribRes,
+      dividendsRes,
+      buildingsRes,
+      lessonsRes,
+    ] = await Promise.all([
+      admin
+        .from("profiles")
+        .select(
+          "username, avatar, main_career_id, onboarding_completed_at, created_at",
+        )
+        .eq("id", userId)
+        .single(),
+      admin
+        .from("positions")
+        .select(
+          "id, kind, ticker, quantity, fixed_value, created_at, assets(ticker, asset_type, sub_type, sector, subsector)",
+        )
+        .eq("user_id", userId),
+      admin
+        .from("contributions")
+        .select("position_id, contributed_on")
+        .eq("user_id", userId),
+      admin
+        .from("dividends")
+        .select("position_id, received_on")
+        .eq("user_id", userId),
+      admin
+        .from("city_buildings")
+        .select("building_type, grid_x, grid_y, current_level, position_id")
+        .eq("user_id", userId),
+      admin
+        .from("lesson_completions")
+        .select("lesson_slug, completed_at")
+        .eq("user_id", userId),
+    ]);
     for (const r of [
       profileRes,
       positionsRes,
       contribRes,
       dividendsRes,
       buildingsRes,
+      lessonsRes,
     ])
       if (r.error) throw r.error;
     const profile = profileRes.data!;
@@ -216,6 +227,10 @@ async function refreshUser(
         date: d.received_on,
       })),
       history,
+      lessons: (lessonsRes.data ?? []).map((l) => ({
+        slug: l.lesson_slug,
+        date: l.completed_at.slice(0, 10),
+      })),
     });
 
     // ---- cidade pública (tamanho pelo percentual, nunca R$) ----
@@ -267,6 +282,7 @@ async function refreshUser(
       current_streak: progress.currentStreak,
       season,
       season_xp_start: Math.min(seasonXpStart, progress.xp),
+      lessons_done: progress.lessonsDone,
       achievements: progress.achievements.filter((a) => a.unlockedOn),
       city,
       updated_at: new Date().toISOString(),

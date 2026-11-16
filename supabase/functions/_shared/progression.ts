@@ -17,6 +17,8 @@ export const XP_RULES = {
   holdingMonthsCap: 24,
   /** Cada mês diferente com provento recebido (colheita). */
   harvestMonth: 30,
+  /** Cada lição da Cora concluída (quiz aprovado). */
+  lesson: 80,
 } as const;
 
 /** Pontos de "tempo de casa" por mês de conta, até o limite. */
@@ -58,6 +60,7 @@ export const ACHIEVEMENTS = [
   "streak_6",
   "held_through_drop",
   "one_year",
+  "scholar",
 ] as const;
 
 export type AchievementId = (typeof ACHIEVEMENTS)[number];

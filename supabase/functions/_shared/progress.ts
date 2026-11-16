@@ -1,3 +1,4 @@
+import { LESSONS } from "./lessons.ts";
 import {
   ACHIEVEMENTS,
   DIVERSIFICATION_BONUSES,
@@ -40,10 +41,18 @@ export interface ProgressInput {
   dividends: readonly { positionId: string; date: string }[];
   /** Fechamentos por ticker, em qualquer ordem (opcional). */
   history?: ReadonlyMap<string, readonly { date: string; close: number }[]>;
+  /** Lições da Cora concluídas (opcional). */
+  lessons?: readonly { slug: string; date: string }[];
 }
 
 export type XpSource =
-  "contributionMonth" | "streak" | "sector" | "reserve" | "holding" | "harvest";
+  | "contributionMonth"
+  | "streak"
+  | "sector"
+  | "reserve"
+  | "holding"
+  | "harvest"
+  | "lesson";
 
 export interface XpItem {
   source: XpSource;
@@ -61,6 +70,8 @@ export interface Achievement {
 export interface Progress {
   xp: number;
   items: XpItem[];
+  /** Quantas lições diferentes foram concluídas. */
+  lessonsDone: number;
   sectors: string[];
   longestStreak: number;
   /** Meses seguidos com aporte até agora (o mês atual ainda está aberto). */
@@ -194,6 +205,14 @@ export function computeProgress(input: ProgressInput): Progress {
   // ---- colheitas ----
   const harvestMonths = new Set(dividends.map((d) => d.date.slice(0, 7))).size;
 
+  // ---- lições (só as que existem, cada uma conta uma vez) ----
+  const lessonDone = new Map<string, string>();
+  for (const l of input.lessons ?? []) {
+    if (!LESSONS.some((x) => x.slug === l.slug)) continue;
+    const before = lessonDone.get(l.slug);
+    if (!before || l.date < before) lessonDone.set(l.slug, l.date);
+  }
+
   const items: XpItem[] = [
     {
       source: "contributionMonth",
@@ -225,6 +244,11 @@ export function computeProgress(input: ProgressInput): Progress {
       count: harvestMonths,
       xp: harvestMonths * XP_RULES.harvestMonth,
     },
+    {
+      source: "lesson",
+      count: lessonDone.size,
+      xp: lessonDone.size * XP_RULES.lesson,
+    },
   ];
   const xp = items.reduce((sum, i) => sum + i.xp, 0);
 
@@ -253,11 +277,16 @@ export function computeProgress(input: ProgressInput): Progress {
     held_through_drop: earliest(drops),
     one_year:
       accountSince && tenureMonths >= 12 ? addMonths(accountSince, 12) : null,
+    scholar:
+      lessonDone.size === LESSONS.length
+        ? ([...lessonDone.values()].sort().at(-1) ?? null)
+        : null,
   };
 
   return {
     xp,
     items,
+    lessonsDone: lessonDone.size,
     sectors,
     longestStreak: streak.longest,
     currentStreak: currentStreak(contributionMonths, today),

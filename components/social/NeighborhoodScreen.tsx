@@ -398,11 +398,13 @@ const BOARD_KEYS: Record<Board, MessageKey> = {
   streak: "hood.board.streak",
   diversification: "hood.board.diversification",
   season: "hood.board.season",
+  knowledge: "hood.board.knowledge",
 };
 const SCORE_KEYS: Record<Board, MessageKey> = {
   streak: "hood.score.streak",
   diversification: "hood.score.diversification",
   season: "hood.score.season",
+  knowledge: "hood.score.knowledge",
 };
 
 function Rankings({

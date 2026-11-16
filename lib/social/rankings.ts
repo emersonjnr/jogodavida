@@ -3,9 +3,14 @@ import type { PublicProfile } from "./repository";
 // Rankings normalizados (PROMPT 7.2): justos para quem investe pouco.
 // Nenhum usa valor em R$ nem rentabilidade de curto prazo.
 
-export type Board = "streak" | "diversification" | "season";
+export type Board = "streak" | "diversification" | "season" | "knowledge";
 
-export const BOARDS: readonly Board[] = ["streak", "diversification", "season"];
+export const BOARDS: readonly Board[] = [
+  "streak",
+  "diversification",
+  "season",
+  "knowledge",
+];
 
 export function boardScore(board: Board, p: PublicProfile): number {
   switch (board) {
@@ -15,6 +20,8 @@ export function boardScore(board: Board, p: PublicProfile): number {
       return p.sectors.length;
     case "season":
       return p.seasonXp;
+    case "knowledge":
+      return p.lessonsDone;
   }
 }
 

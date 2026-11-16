@@ -24,6 +24,7 @@ export const ACHIEVEMENT_ICONS: Record<AchievementId, string> = {
   streak_6: "📅",
   held_through_drop: "⛈️",
   one_year: "🎂",
+  scholar: "🎓",
 };
 
 export const XP_ICONS: Record<XpSource, string> = {
@@ -33,4 +34,5 @@ export const XP_ICONS: Record<XpSource, string> = {
   reserve: "🛡️",
   holding: "⏳",
   harvest: "🧺",
+  lesson: "📚",
 };

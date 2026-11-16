@@ -278,6 +278,84 @@ export type Database = {
         };
         Relationships: [];
       };
+      lesson_completions: {
+        Row: {
+          completed_at: string;
+          lesson_slug: string;
+          score: number;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string;
+          lesson_slug: string;
+          score: number;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string;
+          lesson_slug?: string;
+          score?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      mentor_cache: {
+        Row: {
+          answer: string;
+          created_at: string;
+          key: string;
+          model: string | null;
+        };
+        Insert: {
+          answer: string;
+          created_at?: string;
+          key: string;
+          model?: string | null;
+        };
+        Update: {
+          answer?: string;
+          created_at?: string;
+          key?: string;
+          model?: string | null;
+        };
+        Relationships: [];
+      };
+      mentor_messages: {
+        Row: {
+          cached: boolean;
+          content: string;
+          created_at: string;
+          flagged: boolean;
+          id: number;
+          mode: string;
+          model: string | null;
+          role: string;
+          user_id: string;
+        };
+        Insert: {
+          cached?: boolean;
+          content: string;
+          created_at?: string;
+          flagged?: boolean;
+          id?: never;
+          mode?: string;
+          model?: string | null;
+          role: string;
+          user_id: string;
+        };
+        Update: {
+          cached?: boolean;
+          content?: string;
+          created_at?: string;
+          flagged?: boolean;
+          id?: never;
+          mode?: string;
+          model?: string | null;
+          role?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       message_reports: {
         Row: {
           created_at: string;
@@ -499,6 +577,7 @@ export type Database = {
           avatar: Json;
           city: Json;
           current_streak: number;
+          lessons_done: number;
           level: number;
           longest_streak: number;
           main_career_id: string | null;
@@ -515,6 +594,7 @@ export type Database = {
           avatar?: Json;
           city?: Json;
           current_streak?: number;
+          lessons_done?: number;
           level?: number;
           longest_streak?: number;
           main_career_id?: string | null;
@@ -531,6 +611,7 @@ export type Database = {
           avatar?: Json;
           city?: Json;
           current_streak?: number;
+          lessons_done?: number;
           level?: number;
           longest_streak?: number;
           main_career_id?: string | null;

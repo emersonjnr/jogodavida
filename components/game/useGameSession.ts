@@ -10,6 +10,7 @@ import {
 import { SupabaseCityRepository } from "@/lib/city/supabase-repository";
 import type { PlacedBuilding } from "@/lib/city/types";
 import type { PricePoint } from "@/lib/journal/journal";
+import { MentorRepository, type LessonDone } from "@/lib/mentor/repository";
 import { PortfolioRepository } from "@/lib/portfolio/repository";
 import type {
   ContributionRecord,
@@ -48,6 +49,10 @@ export interface ReadySession {
   social: SocialRepository | null;
   /** Vizinhança (só na nuvem; null no modo offline). */
   neighborhood: NeighborhoodRepository | null;
+  /** Mentora com IA (só na nuvem; null no modo offline). */
+  mentor: MentorRepository | null;
+  /** Lições da Cora concluídas. */
+  lessons: LessonDone[];
   positions: PortfolioPosition[];
   contributions: ContributionRecord[];
   dividends: DividendRecord[];
@@ -75,6 +80,8 @@ async function connectLocal(fellBack: boolean): Promise<ReadySession> {
     portfolio: null,
     social: null,
     neighborhood: null,
+    mentor: null,
+    lessons: [],
     positions: [],
     contributions: [],
     dividends: [],
@@ -112,14 +119,25 @@ export async function connectGame(): Promise<ReadySession> {
     if (error || !data.user) throw error ?? new Error("no user");
     const profileRepo = new SupabaseProfileRepository(supabase, data.user.id);
     const portfolio = new PortfolioRepository(supabase);
-    const [profile, initialBuildings, positions, contributions, dividends] =
-      await Promise.all([
-        profileRepo.get(),
-        city.list(),
-        portfolio.listPositions(),
-        portfolio.listContributions(),
-        portfolio.listDividends(),
-      ]);
+    const mentor = new MentorRepository(supabase, data.user.id);
+    const [
+      profile,
+      initialBuildings,
+      positions,
+      contributions,
+      dividends,
+      lessons,
+    ] = await Promise.all([
+      profileRepo.get(),
+      city.list(),
+      portfolio.listPositions(),
+      portfolio.listContributions(),
+      portfolio.listDividends(),
+      mentor.completedLessons().catch((e: unknown) => {
+        console.error("game: lessons unavailable", e);
+        return [];
+      }),
+    ]);
     // Histórico para a conquista "atravessou uma queda" (sem bloquear o jogo).
     const history = await loadHistory(portfolio, positions).catch((e) => {
       console.error("game: price history unavailable", e);
@@ -136,6 +154,8 @@ export async function connectGame(): Promise<ReadySession> {
       portfolio,
       social: new SocialRepository(supabase, data.user.id),
       neighborhood: new NeighborhoodRepository(supabase, data.user.id),
+      mentor,
+      lessons,
       positions,
       contributions,
       dividends,
@@ -171,5 +191,14 @@ export function useGameSession() {
     setSession((s) => (s.status === "ready" ? { ...s, profile } : s));
   }, []);
 
-  return { session, reload, setProfile };
+  /** Marca uma lição como concluída (depois que o servidor aprovou). */
+  const addLesson = useCallback((lesson: LessonDone) => {
+    setSession((s) =>
+      s.status === "ready" && !s.lessons.some((l) => l.slug === lesson.slug)
+        ? { ...s, lessons: [...s.lessons, lesson] }
+        : s,
+    );
+  }, []);
+
+  return { session, reload, setProfile, addLesson };
 }

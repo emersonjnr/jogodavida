@@ -2,6 +2,7 @@ import { getBuildingType } from "@/config/buildings";
 import { levelForValue } from "@/lib/growth/growth";
 import { formatBRL, formatPctAbs } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import type { ExplainEvent } from "@/lib/mentor/rules";
 import type {
   ContributionRecord,
   DividendRecord,
@@ -26,6 +27,8 @@ export interface JournalEntry {
   tone: JournalTone;
   buildingType: string;
   text: string;
+  /** O que a Cora pode explicar (sem R$ nem ticker), se fizer sentido. */
+  explain?: ExplainEvent;
 }
 
 export interface JournalInput {
@@ -102,6 +105,12 @@ export function buildJournal(input: JournalInput): JournalEntry[] {
           place,
           change: formatPctAbs(change),
         }),
+        explain: {
+          kind: change >= 0 ? "up" : "down",
+          sector: p.mirror.career,
+          building: p.mirror.buildingType,
+          change,
+        },
       });
     }
     const before = levelForValue(qty * move.from.close);
@@ -116,6 +125,11 @@ export function buildJournal(input: JournalInput): JournalEntry[] {
           place,
           level: after,
         }),
+        explain: {
+          kind: after > before ? "level_up" : "level_down",
+          sector: p.mirror.career,
+          building: p.mirror.buildingType,
+        },
       });
     }
   }
@@ -148,6 +162,12 @@ export function buildJournal(input: JournalInput): JournalEntry[] {
         amount: formatBRL(d.amount),
         kind: t(DIVIDEND_KEYS[d.kind] ?? "dividend.kind.dividend"),
       }),
+      explain: {
+        kind: "harvest",
+        sector: p.mirror.career,
+        building: p.mirror.buildingType,
+        dividendKind: d.kind,
+      },
     });
   }
 

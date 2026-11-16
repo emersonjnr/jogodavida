@@ -18,6 +18,7 @@ const player = (
   longestStreak: 0,
   currentStreak: 0,
   seasonXp: 0,
+  lessonsDone: 0,
   achievements: [],
   city: [],
   updatedAt: "2026-11-16",

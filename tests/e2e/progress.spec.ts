@@ -28,10 +28,10 @@ test("level badge opens the progress page with XP rules and achievements", async
     "Nenhum ponto vem do valor em reais",
   );
   await expect(page.getByTestId("xp-items").getByRole("listitem")).toHaveCount(
-    7,
+    8,
   );
   const achievements = page.getByTestId("achievements").getByRole("listitem");
-  await expect(achievements).toHaveCount(7);
+  await expect(achievements).toHaveCount(8);
   await expect(
     page.locator('[data-testid="achievements"] [data-unlocked="true"]'),
   ).toHaveCount(0);

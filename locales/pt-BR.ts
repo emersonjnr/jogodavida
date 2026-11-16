@@ -223,6 +223,50 @@ export const ptBR = {
   "mentor.open": "Falar com a Cora",
   "mentor.next": "Próximo",
   "mentor.close": "Entendi",
+  "mentor.page.title": "Cora, a mentora",
+  "mentor.page.short": "Cora",
+  "mentor.page.intro":
+    "Converse com a Cora sobre investimentos e sobre a sua cidade, ou faça as lições com quiz. Ela explica conceitos e categorias: nunca indica ativos nem prevê preços.",
+  "mentor.tab.chat": "Conversar",
+  "mentor.tab.lessons": "Lições ({done}/{total})",
+  "mentor.ai.offline":
+    "A conversa com a Cora precisa da conta na nuvem. As lições funcionam mesmo assim: experimente a aba Lições!",
+  "mentor.ai.empty":
+    "Pergunte o que quiser sobre investimentos, conceitos ou sobre a sua cidade. Algumas ideias:",
+  "mentor.ai.suggest.1": "O que é liquidez?",
+  "mentor.ai.suggest.2": "Por que minha cidade murcha às vezes?",
+  "mentor.ai.suggest.3": "Como funciona o come-cotas?",
+  "mentor.ai.thinking": "A Cora está pensando…",
+  "mentor.ai.placeholder": "Escreva sua pergunta para a Cora",
+  "mentor.ai.send": "Enviar",
+  "mentor.ai.left": "Perguntas restantes hoje: {left} de {limit}.",
+  "mentor.ai.disclaimer":
+    "Conteúdo educativo gerado por IA, pode conter erros. Não é recomendação de investimento.",
+  "mentor.ai.error.limit":
+    "Você chegou ao limite de perguntas de hoje. Amanhã a Cora volta! Enquanto isso, que tal uma lição?",
+  "mentor.ai.error.busy":
+    "Muita gente conversando com a Cora agora. Tente de novo em um minutinho.",
+  "mentor.ai.error.offensive":
+    "Vamos manter a conversa gentil? Reescreva a pergunta sem palavras ofensivas.",
+  "mentor.ai.error.tooLong": "Pergunta muito longa. Tente resumir um pouco.",
+  "mentor.ai.error.unavailable":
+    "A Cora não conseguiu responder agora. Tente mais tarde. As lições continuam disponíveis.",
+  "mentor.lesson.back": "Voltar às lições",
+  "mentor.lesson.xp":
+    "Cada lição concluída vale +80 XP. Acerte pelo menos 2 de 3 perguntas.",
+  "mentor.lesson.notFound": "Essa lição não existe.",
+  "mentor.lesson.quiz": "Quiz: acerte {pass} de {total}",
+  "mentor.lesson.submit": "Conferir respostas",
+  "mentor.lesson.score": "Você acertou {score} de {total}.",
+  "mentor.lesson.passed": "Lição concluída: +80 XP para a sua cidade! 🎉",
+  "mentor.lesson.passedAgain": "Muito bem!",
+  "mentor.lesson.failed":
+    "Quase! Releia o texto com calma e tente de novo, sem pressa.",
+  "mentor.lesson.offline":
+    "No modo offline o progresso das lições não é guardado.",
+  "mentor.lesson.retry": "Tentar de novo",
+  "mentor.lesson.error":
+    "Não foi possível enviar suas respostas. Confira a internet e tente de novo.",
   "onboarding.title": "Vamos começar",
   "onboarding.step": "Passo {step} de {total}",
   "onboarding.continue": "Continuar",
@@ -428,6 +472,9 @@ export const ptBR = {
   "progress.xp.harvest": "Colheitas",
   "progress.xp.harvest.rule":
     "+30 por mês em que você registrou proventos (dividendos, JCP, rendimentos).",
+  "progress.xp.lesson": "Lições",
+  "progress.xp.lesson.rule":
+    "+80 por lição da Cora concluída (acertando pelo menos 2 de 3 no quiz).",
   "progress.tenure": "Tempo de casa: {months} meses",
   "progress.tenure.rule":
     "+{points} pontos de nível por mês de cidade, até {cap} meses.",
@@ -455,6 +502,7 @@ export const ptBR = {
   "progress.toast.many": "{count} novas conquistas!",
   "progress.toast.see": "Ver",
 
+  "journal.explain": "Por que, Cora?",
   "journal.achievement": "🏆 Conquista desbloqueada: {name}!",
   "achievement.first_contribution": "Primeiro aporte",
   "achievement.first_contribution.how":
@@ -475,6 +523,8 @@ export const ptBR = {
     "Continue com um investimento mesmo depois de ele cair 10% do ponto mais alto. Quedas fazem parte: vender em pânico costuma transformar uma queda temporária em perda real.",
   "achievement.one_year": "Um ano de cidade",
   "achievement.one_year.how": "Complete 12 meses de cidade.",
+  "achievement.scholar": "Aluna(o) da Cora",
+  "achievement.scholar.how": "Conclua todas as lições da Cora.",
 
   "friends.open": "Amigos",
   "friends.title": "Amigos",
@@ -544,11 +594,13 @@ export const ptBR = {
   "hood.score.streak": "{score} mês(es) seguidos",
   "hood.score.diversification": "{score} setor(es)",
   "hood.score.season": "+{score} XP",
+  "hood.board.knowledge": "Conhecimento",
+  "hood.score.knowledge": "{score} lição(ões)",
   "hood.scope.hood": "Vizinhança",
   "hood.scope.friends": "Amigos",
   "hood.rankings.empty": "Ninguém por aqui ainda.",
   "hood.rankings.fair":
-    "Os rankings medem hábitos (meses seguidos aportando, setores, XP do mês), nunca quanto dinheiro cada um tem nem quanto rendeu. Assim, quem investe pouco compete de igual para igual. Atualizados todo dia.",
+    "Os rankings medem hábitos (meses seguidos aportando, setores, XP do mês, lições da Cora), nunca quanto dinheiro cada um tem nem quanto rendeu. Assim, quem investe pouco compete de igual para igual. Atualizados todo dia.",
   "hood.chat": "Conversa da vizinhança",
   "hood.chat.rules":
     'Regras: respeito sempre. É proibido mandar comprar ou vender ativos específicos (ex.: "compre XXXX3"): isso não é dica de investimento. Use "Denunciar" se alguém passar dos limites. Com 3 denúncias, a mensagem some.',

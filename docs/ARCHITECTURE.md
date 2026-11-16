@@ -32,6 +32,8 @@ Jobs agendados (Supabase cron + Edge Functions)
 
 - **Fase 3 (dados de mercado + carteira):** parte 1 concluída. Rota `/carteira`, job diário `sync-market`, espelho ativo → construção, níveis por valor, mudas por aporte.
 
+- **Fases 4, 5 e 6:** concluídas. Rotas `/progresso`, `/amigos`, `/visitar`, `/vizinhanca` e `/mentor`.
+
 ## Dados de mercado e carteira (Fase 3)
 
 ```
@@ -52,6 +54,19 @@ O código puro que o servidor também usa fica em `supabase/functions/_shared/` 
 ## Vizinhanças (Fase 5, parte 2)
 
 `/vizinhanca` reúne o desafio coletivo do mês (`neighborhood_challenges()`, só contagens), a praça comum (cidade só de leitura com um monumento por desafio cumprido), os rankings (`lib/social/rankings.ts`) e o chat em tempo real (`lib/social/neighborhood.ts`). A moderação existe em TypeScript (`_shared/moderation.ts`) e em SQL (trigger), e um teste confere que as duas concordam.
+
+## Mentora com IA (Fase 6)
+
+```
+/mentor (chat + lições) ──► Edge Function mentor ──► Groq (API compatível com OpenAI)
+/diario "Por que, Cora?" ──┘    │  chave GROQ_API_KEY só no servidor
+                                ├─ lesson: corrige o quiz (_shared/lessons.ts) → lesson_completions
+                                ├─ chat: contexto AGREGADO (setor, %, variação %) + checkAnswer
+                                ├─ explain: evento genérico → mentor_cache (mesma explicação para todos)
+                                └─ log sem R$ (redact) → mentor_messages; limite diário por jogador
+```
+
+As regras (system prompt, contexto, checagem da resposta, ocultação de valores) ficam em `_shared/mentor.ts`; `lib/mentor/rules.ts` reexporta. As lições ficam em `_shared/lessons.ts` (`config/lessons.ts`) e funcionam offline; na nuvem quem corrige é o servidor, porque é ele que dá o XP.
 
 ## Progressão (Fase 4)
 

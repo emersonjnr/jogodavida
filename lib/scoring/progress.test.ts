@@ -155,6 +155,7 @@ describe("computeProgress", () => {
       // meses completos até 16/11: cofre 10, fazenda 9, casa 3
       holding: (10 + 9 + 3) * 10,
       harvest: 2 * 30,
+      lesson: 0,
     });
     expect(p.tenureMonths).toBe(12);
     expect(p.points).toBe(p.xp + 12 * 50);
@@ -239,5 +240,38 @@ describe("computeProgress", () => {
     expect(p.bonuses).toEqual(["plaza", "park", "statue"]);
     expect(p.level).toBeGreaterThanOrEqual(8);
     expect(p.secondarySlots).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("lessons", () => {
+  it("gives XP once per real lesson and the scholar badge when all are done", async () => {
+    const { LESSONS } = await import("@/config/lessons");
+    const some = computeProgress({
+      ...base,
+      lessons: [
+        { slug: "liquidity", date: "2026-11-10" },
+        { slug: "liquidity", date: "2026-11-05" },
+        { slug: "made_up", date: "2026-11-05" },
+      ],
+    });
+    expect(some.items.find((i) => i.source === "lesson")).toEqual({
+      source: "lesson",
+      count: 1,
+      xp: 80,
+    });
+    expect(some.lessonsDone).toBe(1);
+    expect(unlockedOn(some, "scholar")).toBeNull();
+
+    const all = computeProgress({
+      ...base,
+      lessons: LESSONS.map((l, i) => ({
+        slug: l.slug,
+        date: `2026-11-0${(i % 9) + 1}`,
+      })),
+    });
+    expect(all.lessonsDone).toBe(LESSONS.length);
+    expect(unlockedOn(all, "scholar")).toBe(
+      `2026-11-0${((LESSONS.length - 1) % 9) + 1}`,
+    );
   });
 });

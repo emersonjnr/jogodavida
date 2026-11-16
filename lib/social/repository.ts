@@ -18,6 +18,8 @@ export interface PublicProfile {
   currentStreak: number;
   /** XP ganho na temporada (mês) atual. */
   seasonXp: number;
+  /** Lições da Cora concluídas (ranking de conhecimento). */
+  lessonsDone: number;
   achievements: { id: AchievementId; unlockedOn: string }[];
   city: PlacedBuilding[];
   updatedAt: string;
@@ -44,6 +46,7 @@ type Row = {
   season: string | null;
   season_xp_start: number;
   xp: number;
+  lessons_done: number;
   achievements: unknown;
   city: unknown;
   updated_at: string;
@@ -84,6 +87,7 @@ export function publicProfileFromRow(row: Row): PublicProfile {
       row.season === new Date().toLocaleDateString("en-CA").slice(0, 7)
         ? Math.max(0, row.xp - row.season_xp_start)
         : 0,
+    lessonsDone: row.lessons_done,
     achievements: Array.isArray(row.achievements)
       ? (row.achievements as PublicProfile["achievements"])
       : [],
@@ -93,7 +97,7 @@ export function publicProfileFromRow(row: Row): PublicProfile {
 }
 
 export const PUBLIC_COLUMNS =
-  "user_id, username, avatar, main_career_id, level, xp, sectors, longest_streak, current_streak, season, season_xp_start, achievements, city, updated_at";
+  "user_id, username, avatar, main_career_id, level, xp, sectors, longest_streak, current_streak, season, season_xp_start, lessons_done, achievements, city, updated_at";
 const COLUMNS = PUBLIC_COLUMNS;
 
 export class SocialRepository {

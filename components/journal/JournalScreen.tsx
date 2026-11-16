@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import {
   buildJournal,
@@ -11,7 +11,11 @@ import {
 import { t } from "@/lib/i18n";
 import { progressFor } from "@/lib/scoring/session";
 
+import { MentorError } from "@/lib/mentor/repository";
+
 import { BuildingIcon } from "../city/BuildingIcon";
+import { OwlIcon } from "../game/Mentor";
+import { mentorErrorText } from "../mentor/texts";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
 import { achievementName } from "../progress/texts";
 
@@ -49,6 +53,7 @@ function Journal({ session }: { session: ReadySession }) {
       dividends,
       accountCreatedAt: session.profile.createdAt,
       history,
+      lessons: session.lessons,
     });
     const achievements: JournalEntry[] = progress.achievements.flatMap((a) =>
       a.unlockedOn
@@ -93,7 +98,7 @@ function Journal({ session }: { session: ReadySession }) {
         {entries.map((e) => (
           <li
             key={e.id}
-            className={`flex items-center gap-3 rounded-2xl border-l-4 bg-white p-3 shadow-sm ${TONE_STYLE[e.tone]}`}
+            className={`flex items-start gap-3 rounded-2xl border-l-4 bg-white p-3 shadow-sm ${TONE_STYLE[e.tone]}`}
           >
             <BuildingIcon slug={e.buildingType} />
             <div className="flex flex-1 flex-col">
@@ -103,10 +108,71 @@ function Journal({ session }: { session: ReadySession }) {
                 })}
               </span>
               <span className="text-sm">{e.text}</span>
+              {session.mentor && e.explain && (
+                <Explain session={session} entry={e} />
+              )}
             </div>
           </li>
         ))}
       </ol>
     </main>
+  );
+}
+
+type ExplainState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "done"; text: string }
+  | { status: "error"; text: string };
+
+/** "Por que, Cora?": a mentora explica o acontecimento (IA, com cache). */
+function Explain({
+  session,
+  entry,
+}: {
+  session: ReadySession;
+  entry: JournalEntry;
+}) {
+  const [state, setState] = useState<ExplainState>({ status: "idle" });
+
+  async function ask() {
+    if (!session.mentor || !entry.explain) return;
+    setState({ status: "loading" });
+    try {
+      const text = await session.mentor.explain(entry.explain);
+      setState({ status: "done", text });
+    } catch (e) {
+      const code = e instanceof MentorError ? e.code : "unknown";
+      setState({ status: "error", text: mentorErrorText(code) });
+    }
+  }
+
+  if (state.status === "idle" || state.status === "loading")
+    return (
+      <button
+        type="button"
+        onClick={() => void ask()}
+        disabled={state.status === "loading"}
+        data-testid="explain-button"
+        className="mt-1 self-start rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900 disabled:opacity-60"
+      >
+        {state.status === "loading"
+          ? t("mentor.ai.thinking")
+          : t("journal.explain")}
+      </button>
+    );
+  return (
+    <div
+      className="mt-2 flex items-start gap-2 rounded-xl bg-amber-50 p-2 text-sm"
+      data-testid="explain-answer"
+    >
+      <OwlIcon size={32} />
+      <div className="flex flex-col gap-1">
+        <p className="whitespace-pre-line">{state.text}</p>
+        {state.status === "done" && (
+          <p className="text-xs text-gray-500">{t("mentor.ai.disclaimer")}</p>
+        )}
+      </div>
+    </div>
   );
 }

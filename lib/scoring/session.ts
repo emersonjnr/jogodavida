@@ -42,6 +42,7 @@ export function progressFor(data: {
   dividends: readonly DividendRecord[];
   accountCreatedAt: string | null;
   history?: ReadonlyMap<string, readonly { date: string; close: number }[]>;
+  lessons?: readonly { slug: string; date: string }[];
   today?: string;
 }): Progress {
   return computeProgress({
@@ -51,5 +52,6 @@ export function progressFor(data: {
     contributions: data.contributions,
     dividends: data.dividends,
     ...(data.history ? { history: data.history } : {}),
+    ...(data.lessons ? { lessons: data.lessons } : {}),
   });
 }

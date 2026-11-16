@@ -59,6 +59,7 @@ function ProgressView({ session }: { session: ReadySession }) {
         dividends: session.dividends,
         accountCreatedAt: session.profile.createdAt,
         history: session.history,
+        lessons: session.lessons,
       }),
     [session],
   );

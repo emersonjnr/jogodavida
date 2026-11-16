@@ -138,6 +138,7 @@ function CityEditor({ session }: { session: ReadySession }) {
         dividends: session.dividends,
         accountCreatedAt: profile.createdAt,
         history: session.history,
+        lessons: session.lessons,
       }),
     [session, profile.createdAt],
   );
@@ -491,6 +492,13 @@ function CityEditor({ session }: { session: ReadySession }) {
             </div>
             <div className="flex items-center gap-2">
               <LevelBadge progress={progress} />
+              <Link
+                href="/mentor"
+                className="pointer-events-auto rounded-full border-2 border-white bg-amber-500 px-3 py-2 text-xs font-extrabold text-white shadow-lg"
+                data-testid="mentor-link"
+              >
+                {t("mentor.page.short")}
+              </Link>
               {session.social && (
                 <Link
                   href="/amigos"

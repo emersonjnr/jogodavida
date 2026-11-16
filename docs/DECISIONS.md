@@ -257,3 +257,23 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
   Ao vivo, com duas contas: chat em tempo real, aviso de promoção com o botão travado e ranking de constância correto.
 
 - **Observação de teste:** o Supabase limita os logins anônimos por hora (`over_request_rate_limit`). Muitos testes seguidos contra o banco podem falhar por isso, sem erro no código.
+
+## 029: Mentora com IA no Groq (plano grátis), com guardrails em camadas (2026-11-16)
+
+- **Provedor:** o PROMPT previa a API da Claude, que é paga. O dono escolheu o **Groq**, no plano grátis. A API é compatível com a da OpenAI, então trocar de provedor depois é só mudar a URL, o modelo e a chave na Edge Function `mentor`. O modelo padrão é `openai/gpt-oss-120b` (o mais forte em produção no Groq) e pode ser trocado pelo secret `GROQ_MODEL`, sem novo deploy de código.
+- **Chave só no servidor:** o secret `GROQ_API_KEY` fica nas Edge Functions. Sem a chave, ou com a IA fora do ar, o chat avisa e as lições continuam funcionando (plano B).
+- **Guardrails, em camadas:**
+  1. system prompt com as regras do PROMPT 8: nada de indicar ativo, nada de prometer rentabilidade, lembrete de risco, encaminhar para profissional certificado e recusar assuntos fora do tema;
+  2. a IA recebe só dados agregados: setor, % da carteira e variação % em 30 dias, sem R$, ticker, nome ou e-mail;
+  3. `checkAnswer` confere a resposta (código da B3 + verbo de ordem, ou promessa de ganho). Se ela falhar, o jogador recebe uma resposta segura e o log marca `flagged`. Alertas como "desconfie de rendimento garantido" passam;
+  4. a pergunta ofensiva é recusada antes de chegar à IA;
+  5. a interface sempre mostra "conteúdo educativo gerado por IA, pode conter erros, não é recomendação".
+- **Custo e limites:** 20 chamadas à IA por jogador por dia, contadas no servidor (o cache não conta). As explicações do diário ("Por que, Cora?") são genéricas, com a variação arredondada em 0,5 ponto. Por isso ficam em `mentor_cache` e são reaproveitadas para todos. O chat não usa cache, porque depende do contexto de cada jogador.
+- **Auditoria:** `mentor_messages` guarda pergunta e resposta já sem valores em reais, números longos e e-mails (`redact`), e nunca o contexto da carteira. O jogador só lê as próprias mensagens; quem escreve é o servidor. Tudo é apagado junto com a conta.
+- **Lições + quiz:** são 8 lições fixas, escritas à mão e revisáveis: reserva, renda fixa x variável, liquidez, diversificação, juros compostos, IR, come-cotas, e taxas e golpes. Cada uma tem quiz de 3 perguntas, e é preciso acertar pelo menos 2. O **servidor** corrige, com o mesmo arquivo que o app mostra, e grava `lesson_completions`. Ninguém ganha XP sem acertar.
+  - Cada lição vale +80 XP e todas juntas dão a conquista "Aluna(o) da Cora".
+  - O PROMPT 7.2 pedia um ranking de **Conhecimento**, que agora existe (`public_profiles.lessons_done`).
+- **Testado:**
+  - unidade: conteúdo das lições, correção do quiz, contexto sem R$, checagem de respostas, `redact` e eventos malformados;
+  - banco real (`tests/rls/mentor.rls.test.ts`): ninguém grava lição ou log direto; quiz errado não conta e quiz certo conta; o outro jogador não vê; pergunta ofensiva e evento inválido são recusados; sem login, 401; a vitrine passa a contar a lição;
+  - e2e: lições offline.
