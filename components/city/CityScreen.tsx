@@ -207,22 +207,37 @@ function CityEditor({ session }: { session: ReadySession }) {
     };
   }, [apply, layout, mode, repo]);
 
-  // Cria o jogo Phaser uma única vez (import dinâmico: só no navegador).
+  // Última versão do que o jogo deve mostrar (usada quando um jogo novo fica pronto).
+  const viewRef = useRef({ layout, mode, selectedId });
+  useEffect(() => {
+    viewRef.current = { layout, mode, selectedId };
+  });
+
+  // Cria o jogo Phaser (import dinâmico: só no navegador).
+  // Atenção: o Next 16 "guarda" a tela ao navegar para outra página e a reaproveita
+  // na volta. Nesse caso o estado do React continua, mas o jogo é destruído e
+  // recriado. Por isso: (1) o jogo novo recebe a cidade assim que fica pronto;
+  // (2) ao destruir, marcamos o jogo como "não pronto".
   useEffect(() => {
     let cancelled = false;
     const parent = containerRef.current;
     if (!parent) return;
     void import("@/game/createCityGame").then(({ createCityGame }) => {
       if (cancelled) return;
-      gameRef.current = createCityGame(parent, {
-        onReady: () => setGameReady(true),
+      const game = createCityGame(parent, {
+        onReady: () => {
+          game.setView(viewRef.current);
+          setGameReady(true);
+        },
         onTap: (tap) => tapRef.current(tap),
       });
+      gameRef.current = game;
     });
     return () => {
       cancelled = true;
       gameRef.current?.destroy();
       gameRef.current = null;
+      setGameReady(false);
     };
   }, []);
 
