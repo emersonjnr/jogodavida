@@ -9,7 +9,7 @@ A especificação completa está em [docs/PROMPT.md](docs/PROMPT.md), e as decis
 ## Pré-requisitos
 
 - **Node.js 24** (veja `.nvmrc`)
-- **Docker Desktop** aberto, necessário só para o banco local (Supabase)
+- Conta gratuita em **supabase.com**, para o banco de desenvolvimento (não precisa de Docker)
 
 ## Primeiros passos
 
@@ -19,16 +19,28 @@ cp .env.example .env.local  # cria seu arquivo de variáveis (no PowerShell: cop
 npm run dev                 # abre o app em http://localhost:3000
 ```
 
-## Banco de dados local (Supabase)
+## Banco de dados (Supabase na nuvem, projeto de desenvolvimento)
+
+Não usamos Docker. O banco de desenvolvimento é um projeto gratuito em supabase.com (`patrimonio-city-dev`). Coloque nele **somente dados de teste**.
+
+Configuração, uma única vez por computador:
 
 ```bash
-npm run db:start    # sobe Postgres, Auth etc. no Docker (a 1ª vez baixa as imagens e demora)
-npm run db:status   # mostra as URLs e chaves: copie para o .env.local
-npm run db:reset    # recria o banco do zero aplicando supabase/migrations
-npm run db:stop     # desliga
+npx supabase login                            # abre o navegador para autorizar o CLI
+npx supabase link --project-ref SEU_PROJECT_REF   # pede a senha do banco
 ```
 
-O painel do banco (Supabase Studio) fica em http://127.0.0.1:54323 enquanto ele estiver ligado.
+O `project-ref` é o código que aparece na URL do painel: `supabase.com/dashboard/project/<project-ref>`.
+
+No dia a dia:
+
+```bash
+npm run db:new -- nome_da_mudanca   # cria um arquivo novo em supabase/migrations
+npm run db:push                     # aplica as migrations novas no projeto dev
+npm run db:migrations               # lista quais migrations já foram aplicadas
+```
+
+A URL e a chave pública (publishable) ficam em **Project Settings → API Keys** no painel. Copie para o `.env.local`.
 
 ## Comandos de qualidade
 

@@ -26,4 +26,4 @@ Jobs agendados (Supabase cron + Edge Functions)
 
 ## Estado atual
 
-- **Fase 0 (fundação):** concluída. App Next.js com o disclaimer, i18n, ferramentas de qualidade, Supabase local e CI.
+- **Fase 0 (fundação):** concluída. App Next.js com o disclaimer, i18n, ferramentas de qualidade, Supabase (projeto dev na nuvem) e CI.

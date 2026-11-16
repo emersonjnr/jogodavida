@@ -40,10 +40,12 @@ Cada decisão técnica importante: o quê, por quê e quais alternativas foram c
 - **Decisão:** os textos ficam em `locales/pt-BR.ts`, acessados com `t("chave")`.
 - **Por quê:** só temos um idioma. Uma biblioteca completa (como next-intl) seria complexidade sem uso agora. Como toda tela já usa `t()`, trocar por uma biblioteca depois é simples.
 
-## 007: Supabase local via CLI no projeto (2026-11-15)
+## 007: Banco de desenvolvimento no Supabase na nuvem, sem Docker (2026-11-16)
 
-- **Decisão:** o Supabase CLI é uma dependência de desenvolvimento do projeto (`npx supabase`), e o banco local roda no Docker.
-- **Por quê:** todo mundo que clonar o projeto usa a mesma versão do CLI, sem instalação global.
+- **Decisão:** em vez do Supabase local (que exige Docker), usamos um projeto gratuito na nuvem, o `patrimonio-city-dev`, na região de São Paulo. O Supabase CLI continua como dependência do projeto (`npx supabase`) e envia as migrations com `supabase db push`. Para produção, criaremos um projeto separado.
+- **Por quê:** o Docker foi desinstalado desta máquina para liberar espaço. Ele também pesa vários GB. Na nuvem temos o Supabase completo (Auth, Realtime, RLS, Edge Functions) sem instalar nada.
+- **Alternativas:** Podman no lugar do Docker (também pesado, e o suporte do CLI não é oficial) e Postgres puro (perderíamos Auth, Realtime e Storage).
+- **Cuidados:** só dados de teste no projeto dev. O plano gratuito pausa o projeto depois de alguns dias sem uso (basta reativar no painel). Precisa de internet para desenvolver.
 - **RLS desde o início:** até a tabela de teste (`app_meta`) nasce com Row Level Security ligado.
 
 ## 008: Ambiente de desenvolvimento no disco E: (2026-11-15)
