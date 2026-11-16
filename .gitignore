@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# Next.js / build
+.next/
+out/
+build/
+dist/
+
+# env files (never commit secrets)
+.env
+.env*.local
+
+# tests
+coverage/
+playwright-report/
+test-results/
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
