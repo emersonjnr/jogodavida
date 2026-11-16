@@ -131,3 +131,14 @@ Cada decisão técnica importante: o quê, por quê e quais alternativas foram c
 - **Problema:** com o computador em modo escuro, o texto da página ficava branco, mas cartões, painéis e mentora continuavam com fundo branco. O texto sumia.
 - **Decisão:** o jogo usa sempre o tema claro (`color-scheme: light` em `app/globals.css`). Há um teste e2e que abre o onboarding em modo escuro e confere a cor do texto.
 - **Futuro:** um tema escuro de verdade exige cores por "token" em todos os componentes (cartão, borda, texto secundário) e uma versão noturna da cidade. Fica para depois.
+
+## 020: Como a cidade cresce: valor, cotas e aportes (2026-11-17)
+
+Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na cidade, e progresso visível para quem investe pouco (ex.: R$ 100 por mês). Decidido em conjunto:
+
+- **Nível pelo VALOR investido** em cada ativo (R$), em 10 faixas que mais ou menos dobram (`config/growth.ts`): R$ 0 → 100 → 250 → 500 → 1 mil → 2,5 mil → 5 mil → 10 mil → 25 mil → 50 mil. Quem tem pouco sobe com frequência. A posição também cai de nível quando desvaloriza. Os 10 níveis usam os 5 estágios da arte (2 níveis por estágio).
+- **Quantidade de cotas = só aparência** ("misto"): a plantação fica mais cheia, por exemplo, mas sem nível nem pontos. **Por quê:** se cotas dessem nível, o jogo premiaria comprar ações de preço baixo. Preço por cota não indica se uma ação é barata ou boa, e esse empurrão se aproximaria de recomendação de investimento (PROMPT, regras 3 e 5). Teste: R$ 100 em 1 cota ou em 10 cotas dá o mesmo nível.
+- **Cada mês com aporte planta uma muda** (arbusto, flores…), de qualquer valor. Recompensa a constância (PROMPT 6.3: "XP vem de comportamento saudável").
+- **Espelho ativo → item:** cada posição vira um lote. O tipo vem da categoria e a variedade vem do setor ou do ativo (ex.: agro → milho, soja, café, laranja; FIIs → residencial, galpão, shopping; ETF → bosque com várias espécies, que representa a diversificação). Será feito na Fase 3.
+- **Faixa de patrimônio no onboarding:** opcional ("prefiro não dizer"). Guardamos só a faixa (`profiles.wealth_band`), que só o próprio jogador vê. Serve para montar a cidade inicial antes de existir a carteira.
+- **Visitar vizinhos:** só para olhar, sem valores em R$ (a não ser com autorização). Fica na Fase 5.

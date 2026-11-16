@@ -105,6 +105,7 @@ export type Database = {
           terms_accepted_at: string | null;
           updated_at: string;
           username: string | null;
+          wealth_band: string | null;
           xp: number;
         };
         Insert: {
@@ -118,6 +119,7 @@ export type Database = {
           terms_accepted_at?: string | null;
           updated_at?: string;
           username?: string | null;
+          wealth_band?: string | null;
           xp?: number;
         };
         Update: {
@@ -131,6 +133,7 @@ export type Database = {
           terms_accepted_at?: string | null;
           updated_at?: string;
           username?: string | null;
+          wealth_band?: string | null;
           xp?: number;
         };
         Relationships: [];

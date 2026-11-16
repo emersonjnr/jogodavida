@@ -1,9 +1,13 @@
+import type { WealthBand } from "@/config/growth";
+
 import type { Avatar } from "./avatar";
 
 export interface Profile {
   username: string | null;
   avatar: Avatar;
   mainCareer: string | null;
+  /** Faixa de patrimônio declarada no onboarding (opcional). */
+  wealthBand: WealthBand | null;
   privacyShowValues: boolean;
   termsAcceptedAt: string | null;
   onboardingCompletedAt: string | null;
@@ -18,6 +22,7 @@ export type ProfilePatch = Partial<
     | "username"
     | "avatar"
     | "mainCareer"
+    | "wealthBand"
     | "privacyShowValues"
     | "termsAcceptedAt"
     | "onboardingCompletedAt"

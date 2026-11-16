@@ -158,6 +158,15 @@ export const ptBR = {
   "onboarding.career.subtitle":
     "Você também já começa como Poupador(a), cuidando da reserva de emergência.",
   "onboarding.mentor.title": "Conheça sua mentora",
+  "onboarding.band.title": "Quanto você já tem investido? (opcional)",
+  "onboarding.band.hint":
+    "Só para montar sua cidade inicial. Guardamos apenas a faixa, nunca o valor, e ninguém mais vê.",
+  "onboarding.band.none": "Ainda não invisto",
+  "onboarding.band.lt_1k": "Até R$ 1 mil",
+  "onboarding.band.1k_10k": "R$ 1 mil a 10 mil",
+  "onboarding.band.10k_100k": "R$ 10 mil a 100 mil",
+  "onboarding.band.gt_100k": "Mais de R$ 100 mil",
+  "onboarding.band.undisclosed": "Prefiro não dizer",
   "onboarding.finish": "Ir para minha cidade",
   "account.title": "Minha conta",
   "account.backToCity": "Voltar para a cidade",

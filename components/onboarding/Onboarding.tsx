@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { choosableCareers, getCareer } from "@/config/careers";
+import { WEALTH_BANDS, type WealthBand } from "@/config/growth";
 import { INTRO_LINES } from "@/config/mentor";
 import { t } from "@/lib/i18n";
 import { AVATAR_OPTIONS, type Avatar } from "@/lib/profile/avatar";
@@ -67,6 +68,7 @@ function Steps({
   const [avatar, setAvatar] = useState<Avatar>(profile.avatar);
   const [username, setUsername] = useState(profile.username ?? "");
   const [career, setCareer] = useState<string | null>(profile.mainCareer);
+  const [band, setBand] = useState<WealthBand | null>(profile.wealthBand);
   const [line, setLine] = useState(0);
 
   async function save(patch: ProfilePatch, next: () => void) {
@@ -235,6 +237,32 @@ function Steps({
           <p className="text-sm text-gray-600">
             {t("onboarding.career.subtitle")}
           </p>
+          <fieldset className="flex flex-col gap-1 rounded-2xl bg-white p-3 shadow-sm">
+            <legend className="sr-only">{t("onboarding.band.title")}</legend>
+            <span className="text-sm font-bold">
+              {t("onboarding.band.title")}
+            </span>
+            <span className="text-xs text-gray-500">
+              {t("onboarding.band.hint")}
+            </span>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {WEALTH_BANDS.map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  aria-pressed={band === b}
+                  onClick={() => setBand(b)}
+                  className={`rounded-xl border-2 px-3 py-1.5 text-sm font-semibold ${
+                    band === b
+                      ? "border-emerald-500 bg-emerald-50"
+                      : "border-gray-200 bg-white"
+                  }`}
+                >
+                  {t(`onboarding.band.${b}`)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <div className="flex flex-col gap-2">
             {choosableCareers().map((c) => (
               <CareerCard
@@ -251,7 +279,12 @@ function Steps({
               next={
                 <Primary
                   disabled={!career || saving}
-                  onClick={() => save({ mainCareer: career }, () => setStep(3))}
+                  onClick={() =>
+                    save(
+                      { mainCareer: career, wealthBand: band ?? "undisclosed" },
+                      () => setStep(3),
+                    )
+                  }
                 >
                   {saving ? t("onboarding.saving") : t("onboarding.continue")}
                 </Primary>

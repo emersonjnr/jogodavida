@@ -1,6 +1,8 @@
 import type { AppSupabaseClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
+import { WEALTH_BANDS, type WealthBand } from "@/config/growth";
+
 import { DEFAULT_AVATAR, sanitizeAvatar } from "./avatar";
 import type { Profile, ProfilePatch } from "./types";
 
@@ -22,6 +24,7 @@ export const EMPTY_PROFILE: Profile = {
   username: null,
   avatar: DEFAULT_AVATAR,
   mainCareer: null,
+  wealthBand: null,
   privacyShowValues: false,
   termsAcceptedAt: null,
   onboardingCompletedAt: null,
@@ -42,6 +45,7 @@ export class LocalProfileRepository implements ProfileRepository {
         ...EMPTY_PROFILE,
         ...parsed,
         avatar: sanitizeAvatar(parsed.avatar),
+        wealthBand: toWealthBand(parsed.wealthBand),
         // Nível e XP não vêm do navegador (no modo offline não há progresso).
         level: 1,
         xp: 0,
@@ -62,6 +66,7 @@ type Row = {
   username: string | null;
   avatar: unknown;
   main_career_id: string | null;
+  wealth_band: string | null;
   privacy_show_values: boolean;
   terms_accepted_at: string | null;
   onboarding_completed_at: string | null;
@@ -70,13 +75,20 @@ type Row = {
 };
 
 const COLUMNS =
-  "username, avatar, main_career_id, privacy_show_values, terms_accepted_at, onboarding_completed_at, level, xp";
+  "username, avatar, main_career_id, wealth_band, privacy_show_values, terms_accepted_at, onboarding_completed_at, level, xp";
+
+export function toWealthBand(value: unknown): WealthBand | null {
+  return WEALTH_BANDS.includes(value as WealthBand)
+    ? (value as WealthBand)
+    : null;
+}
 
 function fromRow(row: Row): Profile {
   return {
     username: row.username,
     avatar: sanitizeAvatar(row.avatar),
     mainCareer: row.main_career_id,
+    wealthBand: toWealthBand(row.wealth_band),
     privacyShowValues: row.privacy_show_values,
     termsAcceptedAt: row.terms_accepted_at,
     onboardingCompletedAt: row.onboarding_completed_at,
@@ -106,6 +118,7 @@ export class SupabaseProfileRepository implements ProfileRepository {
     if (patch.username !== undefined) row.username = patch.username;
     if (patch.avatar !== undefined) row.avatar = { ...patch.avatar };
     if (patch.mainCareer !== undefined) row.main_career_id = patch.mainCareer;
+    if (patch.wealthBand !== undefined) row.wealth_band = patch.wealthBand;
     if (patch.privacyShowValues !== undefined)
       row.privacy_show_values = patch.privacyShowValues;
     if (patch.termsAcceptedAt !== undefined)
