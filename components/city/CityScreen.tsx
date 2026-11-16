@@ -283,6 +283,15 @@ function CityEditor({ session }: { session: ReadySession }) {
     };
   }, [apply, layout, mode, repo]);
 
+  // Fase 5: pede ao servidor para recalcular o nível e publicar a vitrine
+  // que os amigos veem (uma vez a cada carga da cidade, sem travar o jogo).
+  useEffect(() => {
+    if (!session.social || !profile.onboardingCompletedAt) return;
+    session.social
+      .refreshMyShowcase()
+      .catch((e: unknown) => console.error("social: refresh failed", e));
+  }, [session.social, profile.onboardingCompletedAt]);
+
   // Última versão do que o jogo deve mostrar (usada quando um jogo novo fica pronto).
   const viewRef = useRef({ layout: displayLayout, mode, selectedId, extras });
   const pulsedRef = useRef(false);
@@ -480,7 +489,18 @@ function CityEditor({ session }: { session: ReadySession }) {
                 </div>
               </div>
             </div>
-            <LevelBadge progress={progress} />
+            <div className="flex items-center gap-2">
+              <LevelBadge progress={progress} />
+              {session.social && (
+                <Link
+                  href="/amigos"
+                  className="pointer-events-auto rounded-full border-2 border-white bg-sky-600 px-3 py-2 text-xs font-extrabold text-white shadow-lg"
+                  data-testid="friends-link"
+                >
+                  {t("friends.open")}
+                </Link>
+              )}
+            </div>
             <AchievementToast achievements={progress.achievements} />
             {message && (
               <div

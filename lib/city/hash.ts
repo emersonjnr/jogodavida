@@ -2,15 +2,7 @@
 // Serve para variar detalhes (cor do telhado, tipo de árvore, flores no chão)
 // sem precisar salvar nada a mais no banco: a casa X sempre terá o mesmo telhado.
 
-/** Hash FNV-1a de 32 bits (número inteiro de 0 a 4.294.967.295). */
-export function hashString(text: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
-}
+export { hashString } from "@/supabase/functions/_shared/hash.ts";
 
 /** Gerador pseudoaleatório determinístico (mulberry32): mesmo `seed`, mesma sequência. */
 export function seeded(seed: number): () => number {

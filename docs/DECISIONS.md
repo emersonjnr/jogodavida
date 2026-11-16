@@ -205,3 +205,26 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
 - **Carreiras secundárias:** abrem vagas nos níveis 4, 8 e 12 e liberam construções na paleta. Ficam em `profiles.secondary_careers` (migration `20261119000000`). O banco garante no máximo 3, com slugs válidos e sem repetir a principal. Como só liberam enfeites na paleta, o servidor não confere o nível.
 - **Avisos e diário:** conquistas novas aparecem num aviso na cidade. O que "já foi visto" fica no navegador (só conveniência) e só é marcado depois de aparecer de verdade; o teste em StrictMode falha sem essa correção. Cada conquista também vira notícia no diário.
 - **Limite honesto:** como a carteira é autodeclarada (decisão 022), o jogador pode inventar aportes. Por isso a progressão premia hábitos e nunca vira vantagem em dinheiro. Para rankings (Fase 5) vale o mesmo cuidado.
+
+## 027: Amigos e visitas por uma "vitrine" escrita só pelo servidor (2026-11-16)
+
+- **Decisão:** amigos nunca leem as tabelas do outro jogador (`profiles`, `positions`, `contributions`, `dividends` continuam só do dono). Eles leem apenas `public_profiles`, uma vitrine com nome, avatar, carreira, nível, setores, maior sequência, conquistas e a cidade. **Só o servidor escreve nela**, pela Edge Function `refresh-stats`. O app não tem permissão de escrita, nem mesmo o dono.
+- **Nível confiável:** `refresh-stats` identifica o jogador pelo token (nunca por um id enviado) e recalcula a progressão com **o mesmo código do app**. Para isso, a lógica pura (espelho ativo → setor, regras e cálculo da progressão, cidade pública) foi movida para `supabase/functions/_shared/`, e `lib/` e `config/` reexportam de lá. O TypeScript ganhou `allowImportingTsExtensions`, porque o Deno exige a extensão `.ts`. A cidade chama a função a cada carga, sem travar o jogo.
+- **Cidade pública sem R$ (`_shared/public-city.ts`):**
+  - O tamanho dos prédios vem do **percentual** da carteira (7%, 15%, 25% e 40% marcam os estágios), que o PROMPT 7.1 permite. Assim, uma carteira de R$ 100 e uma de R$ 1 milhão com a mesma divisão ficam iguais.
+  - A densidade (que vem da quantidade de cotas) não é publicada.
+  - A variedade só sai quando é aparência (lavoura, estilo do prédio). Em casas e bosques a variedade é o código do ativo (ex.: MXRF11) e revelaria onde a pessoa investe, então é descartada.
+  - Os bônus de diversificação aparecem na visita, calculados pelo número de setores.
+- **Amizade por código:** cada perfil tem um `friend_code` de 12 caracteres hexadecimais (2,8 × 10^14 combinações). `add_friend(code)` (security definer) cria a amizade na hora, porque ter o código é o convite, com limite de 100 amigos. Há um link de convite (`/amigos?codigo=...`), e qualquer lado pode desfazer a amizade. A checagem `is_my_friend(outro)` só responde sobre o próprio usuário, para ninguém sondar amizades alheias.
+- **Curtidas:** uma por amigo por dia (`city_likes`), só entre amigos. O dono vê quantas recebeu.
+- **Testado contra o banco real (`tests/rls/social.rls.test.ts`):**
+  - Um estranho não vê a vitrine.
+  - Um amigo vê a vitrine, mas o JSON dela não contém o valor (R$ 12.345,67), o código PETR4 nem a quantidade. Ele continua sem ler o perfil privado, a carteira, os aportes e os proventos.
+  - Ninguém escreve na vitrine pelo app.
+  - Curtidas só entre amigos, uma por dia.
+  - Desfazer a amizade corta o acesso.
+  - A função recusa visitantes sem login.
+
+  Ao vivo, com duas contas: convite pelo link, visita, curtida e contagem de curtidas.
+
+- **Limites desta parte:** sem tempo real (Supabase Realtime) e sem presentes cosméticos. Vizinhanças, chat moderado, rankings mensais e desafios coletivos ficam para a parte 2 da Fase 5.

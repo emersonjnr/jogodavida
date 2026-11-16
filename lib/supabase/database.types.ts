@@ -169,6 +169,24 @@ export type Database = {
           },
         ];
       };
+      city_likes: {
+        Row: {
+          from_user: string;
+          liked_on: string;
+          to_user: string;
+        };
+        Insert: {
+          from_user: string;
+          liked_on?: string;
+          to_user: string;
+        };
+        Update: {
+          from_user?: string;
+          liked_on?: string;
+          to_user?: string;
+        };
+        Relationships: [];
+      };
       contributions: {
         Row: {
           amount: number;
@@ -242,6 +260,24 @@ export type Database = {
           },
         ];
       };
+      friendships: {
+        Row: {
+          created_at: string;
+          user_a: string;
+          user_b: string;
+        };
+        Insert: {
+          created_at?: string;
+          user_a: string;
+          user_b: string;
+        };
+        Update: {
+          created_at?: string;
+          user_a?: string;
+          user_b?: string;
+        };
+        Relationships: [];
+      };
       positions: {
         Row: {
           average_price: number | null;
@@ -296,6 +332,7 @@ export type Database = {
         Row: {
           avatar: Json;
           created_at: string;
+          friend_code: string;
           id: string;
           level: number;
           main_career_id: string | null;
@@ -311,6 +348,7 @@ export type Database = {
         Insert: {
           avatar?: Json;
           created_at?: string;
+          friend_code?: string;
           id: string;
           level?: number;
           main_career_id?: string | null;
@@ -326,6 +364,7 @@ export type Database = {
         Update: {
           avatar?: Json;
           created_at?: string;
+          friend_code?: string;
           id?: string;
           level?: number;
           main_career_id?: string | null;
@@ -336,6 +375,48 @@ export type Database = {
           updated_at?: string;
           username?: string | null;
           wealth_band?: string | null;
+          xp?: number;
+        };
+        Relationships: [];
+      };
+      public_profiles: {
+        Row: {
+          achievements: Json;
+          avatar: Json;
+          city: Json;
+          level: number;
+          longest_streak: number;
+          main_career_id: string | null;
+          sectors: string[];
+          updated_at: string;
+          user_id: string;
+          username: string | null;
+          xp: number;
+        };
+        Insert: {
+          achievements?: Json;
+          avatar?: Json;
+          city?: Json;
+          level?: number;
+          longest_streak?: number;
+          main_career_id?: string | null;
+          sectors?: string[];
+          updated_at?: string;
+          user_id: string;
+          username?: string | null;
+          xp?: number;
+        };
+        Update: {
+          achievements?: Json;
+          avatar?: Json;
+          city?: Json;
+          level?: number;
+          longest_streak?: number;
+          main_career_id?: string | null;
+          sectors?: string[];
+          updated_at?: string;
+          user_id?: string;
+          username?: string | null;
           xp?: number;
         };
         Relationships: [];
@@ -361,7 +442,9 @@ export type Database = {
       };
     };
     Functions: {
+      add_friend: { Args: { code: string }; Returns: string };
       delete_my_account: { Args: never; Returns: undefined };
+      is_my_friend: { Args: { other: string }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;

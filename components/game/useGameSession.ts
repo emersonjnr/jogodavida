@@ -22,6 +22,7 @@ import {
   type ProfileRepository,
 } from "@/lib/profile/repository";
 import type { Profile } from "@/lib/profile/types";
+import { SocialRepository } from "@/lib/social/repository";
 import {
   getBrowserSupabase,
   type AppSupabaseClient,
@@ -42,6 +43,8 @@ export interface ReadySession {
   initialBuildings: PlacedBuilding[];
   /** Carteira (só na nuvem; null no modo offline). */
   portfolio: PortfolioRepository | null;
+  /** Amigos e vitrine pública (só na nuvem; null no modo offline). */
+  social: SocialRepository | null;
   positions: PortfolioPosition[];
   contributions: ContributionRecord[];
   dividends: DividendRecord[];
@@ -67,6 +70,7 @@ async function connectLocal(fellBack: boolean): Promise<ReadySession> {
     profile: await profileRepo.get(),
     initialBuildings: await city.list(),
     portfolio: null,
+    social: null,
     positions: [],
     contributions: [],
     dividends: [],
@@ -126,6 +130,7 @@ export async function connectGame(): Promise<ReadySession> {
       profile,
       initialBuildings,
       portfolio,
+      social: new SocialRepository(supabase, data.user.id),
       positions,
       contributions,
       dividends,

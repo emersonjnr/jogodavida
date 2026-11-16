@@ -476,6 +476,46 @@ export const ptBR = {
   "achievement.one_year": "Um ano de cidade",
   "achievement.one_year.how": "Complete 12 meses de cidade.",
 
+  "friends.open": "Amigos",
+  "friends.title": "Amigos",
+  "friends.offline":
+    "Amigos só funcionam com a cidade salva na nuvem. Agora você está no modo offline.",
+  "friends.myCode": "Seu código de amigo",
+  "friends.copyLink": "Copiar link de convite",
+  "friends.copied": "Link copiado!",
+  "friends.codeHint":
+    "Quem usar o seu código vira seu amigo: vocês podem visitar a cidade um do outro. Mande só para quem você conhece.",
+  "friends.likes": "Sua cidade recebeu {total} curtida(s), {today} hoje.",
+  "friends.add": "Adicionar amigo",
+  "friends.codeLabel": "Código do amigo",
+  "friends.addButton": "Adicionar",
+  "friends.added": "Pronto! Agora vocês são amigos.",
+  "friends.error.invalid_code":
+    "Não achamos ninguém com esse código. Confira e tente de novo.",
+  "friends.error.own_code": "Esse é o seu próprio código.",
+  "friends.error.too_many_friends": "Você chegou ao limite de 100 amigos.",
+  "friends.error.unknown": "Algo deu errado. Tente de novo.",
+  "friends.list": "Seus amigos ({count})",
+  "friends.empty":
+    "Você ainda não tem amigos no jogo. Mande o seu link de convite para alguém!",
+  "friends.summary": "Nível {level} · {career} · {sectors} setor(es)",
+  "friends.visit": "Visitar",
+  "friends.remove": "Desfazer amizade",
+  "friends.confirmRemove": "Confirmar",
+  "friends.waiting":
+    "{count} amigo(s) ainda não abriram a cidade depois de vocês virarem amigos. A cidade aparece aqui quando abrirem.",
+  "friends.privacy":
+    "Privacidade: seus amigos veem seu nome, avatar, nível, setores, conquistas e a cidade. Nunca veem valores em reais, quantidade de cotas nem quais ativos você tem. O tamanho dos prédios na visita vem do percentual da carteira.",
+  "visit.pageTitle": "Visitar cidade",
+  "visit.back": "Voltar para os amigos",
+  "visit.title": "Cidade de {name}",
+  "visit.achievements": "Conquistas",
+  "visit.like": "💚 Curtir esta cidade",
+  "visit.liked": "💚 Você curtiu hoje!",
+  "visit.notFound":
+    "Não dá para ver esta cidade: vocês não são amigos ou ela ainda não foi aberta depois da amizade.",
+  "visit.privacy": "Você está só visitando. Valores em R$ nunca aparecem aqui.",
+
   "wealth.label": "Patrimônio",
   "wealth.simulated": "simulação",
   "wealth.lastTick": "{change} no último pregão",

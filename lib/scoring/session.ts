@@ -6,6 +6,7 @@ import type {
 
 import {
   computeProgress,
+  sinceDates,
   type Progress,
   type ProgressPosition,
 } from "./progress";
@@ -25,22 +26,14 @@ export function positionsForProgress(
   positions: readonly PortfolioPosition[],
   contributions: readonly ContributionRecord[],
 ): ProgressPosition[] {
-  const first = new Map<string, string>();
-  for (const c of contributions) {
-    const current = first.get(c.positionId);
-    if (!current || c.date < current) first.set(c.positionId, c.date);
-  }
-  return positions.map((p) => {
-    const created = p.createdAt.slice(0, 10);
-    const contributed = first.get(p.id);
-    return {
-      id: p.id,
-      sector: p.mirror.career,
-      ticker: p.ticker,
-      quantity: p.kind === "market" ? p.quantity : null,
-      since: contributed && contributed < created ? contributed : created,
-    };
-  });
+  const since = sinceDates(positions, contributions);
+  return positions.map((p) => ({
+    id: p.id,
+    sector: p.mirror.career,
+    ticker: p.ticker,
+    quantity: p.kind === "market" ? p.quantity : null,
+    since: since.get(p.id)!,
+  }));
 }
 
 export function progressFor(data: {
