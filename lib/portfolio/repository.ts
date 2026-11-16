@@ -8,8 +8,11 @@ import type { AppSupabaseClient } from "@/lib/supabase/client";
 import type {
   AssetSearchResult,
   ContributionRecord,
+  DividendKind,
+  DividendRecord,
   PortfolioPosition,
 } from "./types";
+import type { PricePoint } from "@/lib/journal/journal";
 import { newAveragePrice } from "./valuation";
 
 // Carteira no Supabase. O RLS garante que cada jogador só vê e altera a própria.
@@ -134,6 +137,60 @@ export class PortfolioRepository {
       date: c.contributed_on,
       amount: c.amount,
     }));
+  }
+
+  async listDividends(): Promise<DividendRecord[]> {
+    const { data, error } = await this.supabase
+      .from("dividends")
+      .select("id, position_id, received_on, amount, kind")
+      .order("received_on");
+    if (error) throw error;
+    return (data ?? []).map((d) => ({
+      id: d.id,
+      positionId: d.position_id,
+      date: d.received_on,
+      amount: d.amount,
+      kind: (["dividend", "jcp", "rent", "interest"].includes(d.kind)
+        ? d.kind
+        : "dividend") as DividendKind,
+    }));
+  }
+
+  async addDividend(input: {
+    positionId: string;
+    amount: number;
+    kind: DividendKind;
+    date: string;
+  }): Promise<void> {
+    const { error } = await this.supabase.from("dividends").insert({
+      position_id: input.positionId,
+      amount: Math.round(input.amount * 100) / 100,
+      kind: input.kind,
+      received_on: input.date,
+    });
+    if (error) throw error;
+  }
+
+  /** Fechamentos diários desde `since` (AAAA-MM-DD), agrupados por ativo. */
+  async priceHistory(
+    tickers: string[],
+    since: string,
+  ): Promise<Map<string, PricePoint[]>> {
+    const history = new Map<string, PricePoint[]>();
+    if (tickers.length === 0) return history;
+    const { data, error } = await this.supabase
+      .from("asset_prices")
+      .select("ticker, price_date, close")
+      .in("ticker", tickers)
+      .gte("price_date", since)
+      .order("price_date");
+    if (error) throw error;
+    for (const row of data ?? []) {
+      const list = history.get(row.ticker) ?? [];
+      list.push({ date: row.price_date, close: row.close });
+      history.set(row.ticker, list);
+    }
+    return history;
   }
 
   /** Nova posição da bolsa + o primeiro aporte. Devolve o id da posição. */

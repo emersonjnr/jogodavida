@@ -8,10 +8,12 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-import { parseListPage, saoPauloDate } from "./parse.ts";
+import { parseHistory, parseListPage, saoPauloDate } from "./parse.ts";
 
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 10;
+/** Máximo de ativos com histórico preenchido por execução (1 consulta cada). */
+const MAX_BACKFILL = 40;
 
 Deno.serve(async (req) => {
   const secret = Deno.env.get("CRON_SECRET");
@@ -71,5 +73,49 @@ Deno.serve(async (req) => {
     if (!json?.hasNextPage) break;
   }
 
-  return Response.json({ ok: true, priceDate, assets, prices });
+  // Histórico: ativos que estão em alguma carteira e ainda têm poucos dias
+  // gravados recebem o último mês (1 consulta por ativo; limite por execução).
+  let backfilled = 0;
+  const held = await supabase
+    .from("positions")
+    .select("ticker")
+    .not("ticker", "is", null);
+  const tickers = [
+    ...new Set((held.data ?? []).map((r) => r.ticker as string)),
+  ];
+  if (tickers.length > 0) {
+    const since = new Date(Date.now() - 20 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const recent = await supabase
+      .from("asset_prices")
+      .select("ticker")
+      .in("ticker", tickers)
+      .gte("price_date", since);
+    const days = new Map<string, number>();
+    for (const r of recent.data ?? [])
+      days.set(r.ticker, (days.get(r.ticker) ?? 0) + 1);
+    const missing = tickers
+      .filter((t) => (days.get(t) ?? 0) < 5)
+      .slice(0, MAX_BACKFILL);
+    for (const ticker of missing) {
+      const res = await fetch(
+        `https://brapi.dev/api/quote/${ticker}?range=1mo&interval=1d`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      if (!res.ok) continue;
+      const rows = parseHistory(await res.json(), ticker);
+      // Não sobrescreve o fechamento de hoje, que veio da listagem.
+      const past = rows.filter((r) => r.price_date < priceDate);
+      if (past.length === 0) continue;
+      const up = await supabase
+        .from("asset_prices")
+        .upsert(past, { ignoreDuplicates: true });
+      if (!up.error) backfilled++;
+    }
+  }
+
+  return Response.json({ ok: true, priceDate, assets, prices, backfilled });
 });

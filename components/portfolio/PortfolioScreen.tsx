@@ -19,6 +19,7 @@ import type { Mirror } from "@/lib/market-data/classify";
 import { FIXED_INCOME_MIRROR } from "@/lib/market-data/classify";
 import type {
   AssetSearchResult,
+  DividendKind,
   PortfolioPosition,
 } from "@/lib/portfolio/types";
 import {
@@ -237,6 +238,12 @@ function Portfolio({
                 }
                 onRemove={() =>
                   run(() => portfolio.remove(p.id), t("portfolio.removed"))
+                }
+                onDividend={(input) =>
+                  run(
+                    () => portfolio.addDividend({ positionId: p.id, ...input }),
+                    t("portfolio.dividend.saved"),
+                  )
                 }
               />
             ))}
@@ -495,6 +502,7 @@ function PositionCard({
   onContribute,
   onUpdateValue,
   onRemove,
+  onDividend,
 }: {
   position: PortfolioPosition;
   busy: boolean;
@@ -506,9 +514,17 @@ function PositionCard({
   }) => Promise<void>;
   onUpdateValue: (value: number) => Promise<void>;
   onRemove: () => Promise<void>;
+  onDividend: (input: {
+    amount: number;
+    kind: DividendKind;
+    date: string;
+  }) => Promise<void>;
 }) {
-  const [open, setOpen] = useState<"contribute" | "value" | "remove" | null>(
-    null,
+  const [open, setOpen] = useState<
+    "contribute" | "value" | "dividend" | "remove" | null
+  >(null);
+  const [kind, setKind] = useState<DividendKind>(
+    p.mirror.buildingType === "house" ? "rent" : "dividend",
   );
   const [a, setA] = useState("");
   const [b, setB] = useState(p.close ? String(p.close).replace(".", ",") : "");
@@ -572,6 +588,15 @@ function PositionCard({
             onClick={() => setOpen(open === "value" ? null : "value")}
           >
             {t("portfolio.position.updateValue")}
+          </button>
+        )}
+        {p.kind === "market" && (
+          <button
+            type="button"
+            className={`${BTN} bg-yellow-100`}
+            onClick={() => setOpen(open === "dividend" ? null : "dividend")}
+          >
+            {t("portfolio.position.dividend")}
           </button>
         )}
         <button
@@ -652,6 +677,58 @@ function PositionCard({
             className={`${BTN} bg-emerald-600 text-white`}
             disabled={busy || !(n1 > 0)}
             onClick={() => void onUpdateValue(n1).then(() => setOpen(null))}
+          >
+            {t("portfolio.add.save")}
+          </button>
+        </div>
+      )}
+      {open === "dividend" && (
+        <div className="grid grid-cols-2 gap-2">
+          <p className="col-span-2 text-xs text-gray-500">
+            {t("portfolio.dividend.hint")}
+          </p>
+          <label className="flex flex-col gap-1 text-xs font-bold">
+            {t("portfolio.dividend.amount")}
+            <input
+              inputMode="decimal"
+              value={a}
+              onChange={(e) => setA(e.target.value)}
+              className={INPUT}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-bold">
+            {t("portfolio.dividend.kind")}
+            <select
+              value={kind}
+              onChange={(e) => setKind(e.target.value as DividendKind)}
+              className={INPUT}
+            >
+              {(["dividend", "jcp", "rent", "interest"] as const).map((k) => (
+                <option key={k} value={k}>
+                  {t(`dividend.kind.${k}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-bold">
+            {t("portfolio.dividend.date")}
+            <input
+              type="date"
+              value={date}
+              max={today()}
+              onChange={(e) => setDate(e.target.value)}
+              className={INPUT}
+            />
+          </label>
+          <button
+            type="button"
+            className={`${BTN} self-end bg-yellow-400`}
+            disabled={busy || !(n1 > 0)}
+            onClick={() =>
+              void onDividend({ amount: n1, kind, date }).then(() =>
+                setOpen(null),
+              )
+            }
           >
             {t("portfolio.add.save")}
           </button>

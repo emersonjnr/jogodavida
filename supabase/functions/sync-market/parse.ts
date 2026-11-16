@@ -75,3 +75,39 @@ export function saoPauloDate(now: Date): string {
     timeZone: "America/Sao_Paulo",
   }).format(now);
 }
+
+/**
+ * Histórico diário de UM ativo (/api/quote/{ticker}?range=1mo&interval=1d).
+ * Calcula a variação de cada dia em relação ao fechamento anterior.
+ */
+export function parseHistory(json: unknown, ticker: string): PriceRow[] {
+  const result = (json as { results?: unknown[] })?.results?.[0] as
+    { historicalDataPrice?: unknown } | undefined;
+  const points = result?.historicalDataPrice;
+  if (!Array.isArray(points) || !TICKER.test(ticker)) return [];
+  const rows: PriceRow[] = [];
+  const sorted = points
+    .filter((p): p is { date: number; close: number } => {
+      const q = p as Record<string, unknown>;
+      return (
+        typeof q?.date === "number" &&
+        num(q.close) !== null &&
+        (q.close as number) >= 0
+      );
+    })
+    .sort((a, b) => a.date - b.date);
+  let previous: number | null = null;
+  for (const p of sorted) {
+    rows.push({
+      ticker,
+      price_date: saoPauloDate(new Date(p.date * 1000)),
+      close: p.close,
+      change_pct: previous
+        ? Math.round((p.close / previous - 1) * 100 * 10000) / 10000
+        : null,
+    });
+    previous = p.close;
+  }
+  // Um registro por dia (se vierem dois no mesmo dia, fica o último).
+  return [...new Map(rows.map((r) => [r.price_date, r])).values()];
+}

@@ -28,6 +28,17 @@ export interface ContributionRecord {
   amount: number;
 }
 
+export type DividendKind = "dividend" | "jcp" | "rent" | "interest";
+
+/** Provento declarado pelo jogador (vira "colheita" na cidade). */
+export interface DividendRecord {
+  id: string;
+  positionId: string;
+  date: string;
+  amount: number;
+  kind: DividendKind;
+}
+
 /** Ativo encontrado na busca (dados públicos de mercado). */
 export interface AssetSearchResult {
   ticker: string;

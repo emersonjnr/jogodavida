@@ -12,6 +12,7 @@ import type { PlacedBuilding } from "@/lib/city/types";
 import { PortfolioRepository } from "@/lib/portfolio/repository";
 import type {
   ContributionRecord,
+  DividendRecord,
   PortfolioPosition,
 } from "@/lib/portfolio/types";
 import {
@@ -42,6 +43,7 @@ export interface ReadySession {
   portfolio: PortfolioRepository | null;
   positions: PortfolioPosition[];
   contributions: ContributionRecord[];
+  dividends: DividendRecord[];
   /** true = a nuvem falhou e caímos no modo offline. */
   fellBack: boolean;
   /** Quando estes dados foram carregados (muda a cada recarga). */
@@ -64,6 +66,7 @@ async function connectLocal(fellBack: boolean): Promise<ReadySession> {
     portfolio: null,
     positions: [],
     contributions: [],
+    dividends: [],
     fellBack,
     loadedAt: Date.now(),
   };
@@ -82,12 +85,13 @@ export async function connectGame(): Promise<ReadySession> {
     if (error || !data.user) throw error ?? new Error("no user");
     const profileRepo = new SupabaseProfileRepository(supabase, data.user.id);
     const portfolio = new PortfolioRepository(supabase);
-    const [profile, initialBuildings, positions, contributions] =
+    const [profile, initialBuildings, positions, contributions, dividends] =
       await Promise.all([
         profileRepo.get(),
         city.list(),
         portfolio.listPositions(),
         portfolio.listContributions(),
+        portfolio.listDividends(),
       ]);
     return {
       status: "ready",
@@ -100,6 +104,7 @@ export async function connectGame(): Promise<ReadySession> {
       portfolio,
       positions,
       contributions,
+      dividends,
       fellBack: false,
       loadedAt: Date.now(),
     };

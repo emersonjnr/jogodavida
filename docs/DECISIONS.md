@@ -160,3 +160,10 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
 - **Busca neutra:** a busca de ativos é por código ou nome, em ordem alfabética, sem destaques nem "mais populares", para não parecer recomendação.
 - **Privacidade testada:** `tests/rls/portfolio.rls.test.ts` confirma, contra o banco real, que B não lê nem altera a carteira de A, não registra aporte na posição de A e não liga construção à posição de A.
 - **Next 16 e telas reaproveitadas:** ao voltar da carteira, a sessão é recarregada e o editor da cidade recomeça (`key={session.loadedAt}`). Sem isso, a cidade mostrava a lista antiga de construções.
+
+## 023: Proventos declarados e diário da cidade (2026-11-17)
+
+- **Proventos:** a brapi só entrega dividendos e JCP no plano pago (Startup, R$ 119,99/mês; erro `FEATURE_NOT_AVAILABLE` no grátis). Por isso o jogador **declara** os proventos recebidos (tabela `dividends`, RLS só do dono, tipos: dividendos, JCP, rendimentos, juros). Eles viram **colheitas**: um texto "Colheita R$ X" sobe da construção ao abrir a cidade (últimos 30 dias) e uma notícia entra no diário. **Proventos automáticos = decisão pendente do dono do projeto** (custo mensal).
+- **Histórico de preços:** o job `sync-market` agora preenche o último mês (1 consulta por ativo, até 40 por execução) dos ativos que estão em alguma carteira e ainda têm menos de 5 dias gravados. Assim o diário já funciona no primeiro dia.
+- **Diário (`/diario`):** função pura `buildJournal` (`lib/journal/journal.ts`). Ela gera notícias de variação semanal (a partir de 0,5%), mudança de nível (inclusive para baixo), aportes (mudas) e proventos (colheitas), sempre explicando o motivo, como pede o PROMPT 6.5. Os percentuais nas frases vão sem sinal ("encolheu 4,79%"), porque o verbo já diz a direção.
+- **Verificado ao vivo:** o job preencheu o histórico de 4 ativos, e o diário mostrou as quedas reais da semana, os aportes e a colheita de um FII.

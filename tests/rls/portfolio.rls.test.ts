@@ -107,6 +107,42 @@ describe.skipIf(!url || !key)("RLS: market data and portfolio", () => {
     await b.rpc("delete_my_account");
   });
 
+  it("dividends (proventos) are private and only attach to own positions", async () => {
+    const a = newPlayer();
+    const b = newPlayer();
+    await a.auth.signInAnonymously();
+    await b.auth.signInAnonymously();
+    const pos = await a
+      .from("positions")
+      .insert({
+        kind: "market",
+        ticker: "PETR4",
+        quantity: 5,
+        average_price: 40,
+      })
+      .select("id")
+      .single();
+    const positionId = pos.data!.id;
+
+    const own = await a
+      .from("dividends")
+      .insert({ position_id: positionId, amount: 12.5, kind: "dividend" });
+    expect(own.error).toBeNull();
+    expect((await b.from("dividends").select("id")).data).toEqual([]);
+
+    const spoof = await b
+      .from("dividends")
+      .insert({ position_id: positionId, amount: 1 });
+    expect(spoof.error).not.toBeNull();
+    const badKind = await a
+      .from("dividends")
+      .insert({ position_id: positionId, amount: 1, kind: "bonus" });
+    expect(badKind.error).not.toBeNull();
+
+    await a.rpc("delete_my_account");
+    await b.rpc("delete_my_account");
+  });
+
   it("rejects invalid positions", async () => {
     const a = newPlayer();
     await a.auth.signInAnonymously();

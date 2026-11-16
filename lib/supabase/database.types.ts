@@ -204,6 +204,44 @@ export type Database = {
           },
         ];
       };
+      dividends: {
+        Row: {
+          amount: number;
+          created_at: string;
+          id: string;
+          kind: string;
+          position_id: string;
+          received_on: string;
+          user_id: string;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          position_id: string;
+          received_on?: string;
+          user_id?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          position_id?: string;
+          received_on?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "dividends_position_id_fkey";
+            columns: ["position_id"];
+            isOneToOne: false;
+            referencedRelation: "positions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       positions: {
         Row: {
           average_price: number | null;

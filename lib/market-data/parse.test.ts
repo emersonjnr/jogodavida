@@ -80,3 +80,38 @@ describe("parseListPage (brapi /quote/list)", () => {
     expect(saoPauloDate(new Date("2026-11-18T01:30:00Z"))).toBe("2026-11-17");
   });
 });
+
+describe("parseHistory (brapi range=1mo)", () => {
+  it("turns daily points into price rows with day-over-day change", async () => {
+    const { parseHistory } =
+      await import("../../supabase/functions/sync-market/parse");
+    const day = (iso: string) => Date.parse(`${iso}T13:00:00Z`) / 1000;
+    const rows = parseHistory(
+      {
+        results: [
+          {
+            historicalDataPrice: [
+              { date: day("2026-11-12"), close: 10 },
+              { date: day("2026-11-11"), close: 8 },
+              { date: day("2026-11-13"), close: null },
+            ],
+          },
+        ],
+      },
+      "ABCD3",
+    );
+    expect(rows).toEqual([
+      { ticker: "ABCD3", price_date: "2026-11-11", close: 8, change_pct: null },
+      { ticker: "ABCD3", price_date: "2026-11-12", close: 10, change_pct: 25 },
+    ]);
+  });
+
+  it("ignores bad tickers and unexpected payloads", async () => {
+    const { parseHistory } =
+      await import("../../supabase/functions/sync-market/parse");
+    expect(parseHistory({ results: [] }, "ABCD3")).toEqual([]);
+    expect(
+      parseHistory({ results: [{ historicalDataPrice: [] }] }, "bad!"),
+    ).toEqual([]);
+  });
+});

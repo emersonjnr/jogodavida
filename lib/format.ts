@@ -16,6 +16,16 @@ export function formatBRL(value: number): string {
   return brl.format(value);
 }
 
+const pctNoSign = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** -0.0479 → "4,79%" (sem sinal; para frases como "caiu 4,79%"). */
+export function formatPctAbs(fraction: number): string {
+  return `${pctNoSign.format(Math.abs(fraction) * 100)}%`;
+}
+
 /** 0.0123 → "+1,23%" (recebe a fração, não o percentual). */
 export function formatPct(fraction: number): string {
   return `${pct.format(fraction * 100)}%`;

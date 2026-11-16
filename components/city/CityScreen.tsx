@@ -313,9 +313,48 @@ function CityEditor({ session }: { session: ReadySession }) {
       const change = dayChange(p);
       return [{ id: b.id, text: formatPct(change), positive: change >= 0 }];
     });
+    // Colheitas: proventos recebidos nos últimos 30 dias sobem da construção.
+    const recent = new Date(Date.now() - 30 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const harvestByPosition = new Map<string, number>();
+    for (const d of session.dividends) {
+      if (d.date >= recent)
+        harvestByPosition.set(
+          d.positionId,
+          (harvestByPosition.get(d.positionId) ?? 0) + d.amount,
+        );
+    }
+    const harvests = displayLayout.buildings.flatMap((b) => {
+      const amount = b.positionId
+        ? harvestByPosition.get(b.positionId)
+        : undefined;
+      return amount
+        ? [
+            {
+              id: b.id,
+              text: t("journal.harvestPulse", { amount: formatBRL(amount) }),
+              positive: true,
+            },
+          ]
+        : [];
+    });
+    const harvestTimer = setTimeout(
+      () => gameRef.current?.pulse(harvests),
+      2600,
+    );
     const timer = setTimeout(() => gameRef.current?.pulse(pulses), 700);
-    return () => clearTimeout(timer);
-  }, [gameReady, hasPortfolio, displayLayout, positionsById]);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(harvestTimer);
+    };
+  }, [
+    gameReady,
+    hasPortfolio,
+    displayLayout,
+    positionsById,
+    session.dividends,
+  ]);
 
   // Mensagens somem sozinhas depois de alguns segundos.
   useEffect(() => {
@@ -387,6 +426,13 @@ function CityEditor({ session }: { session: ReadySession }) {
                   data-testid="portfolio-link"
                 >
                   {t("portfolio.open")}
+                </Link>
+                <Link
+                  href="/diario"
+                  className="pointer-events-auto rounded-full border-2 border-white bg-amber-400 px-3 py-2 text-xs font-extrabold text-amber-950 shadow-lg"
+                  data-testid="journal-link"
+                >
+                  {t("journal.open")}
                 </Link>
               </div>
               <div

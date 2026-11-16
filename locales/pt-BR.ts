@@ -8,6 +8,36 @@ export const ptBR = {
     "Sua cidade cresce junto com os investimentos que você faz de verdade, na sua própria corretora.",
   "home.comingSoon": "Em construção: fase 2 (contas, carreiras e mentora).",
   "home.openCity": "Abrir minha cidade",
+  "journal.title": "Diário da cidade",
+  "journal.open": "Diário",
+  "journal.empty":
+    "Nada por aqui ainda. Adicione investimentos na Carteira: as notícias aparecem conforme o mercado se mexe, você faz aportes e recebe proventos.",
+  "journal.intro":
+    "O que aconteceu com a sua cidade e por quê. As oscilações usam o fechamento da B3 de cada dia útil.",
+  "journal.farmOf": "Fazenda de {crop}",
+  "journal.grew":
+    "{place} cresceu {change} na semana, porque as cotas subiram.",
+  "journal.shrank":
+    "{place} encolheu {change} na semana, porque as cotas caíram. Faz parte: o mercado sobe e desce.",
+  "journal.levelUp": "{place} subiu para o nível {level}!",
+  "journal.levelDown":
+    "{place} voltou para o nível {level}. Quem pensa no longo prazo sofre menos com isso.",
+  "journal.contribution":
+    "Aporte de {amount} em {place}. Uma muda nova foi plantada!",
+  "journal.harvest": "Colheita! {place} rendeu {amount} em {kind}.",
+  "journal.harvestPulse": "Colheita {amount}",
+  "dividend.kind.dividend": "dividendos",
+  "dividend.kind.jcp": "juros sobre capital próprio",
+  "dividend.kind.rent": "rendimentos",
+  "dividend.kind.interest": "juros",
+  "portfolio.position.dividend": "Registrar provento",
+  "portfolio.dividend.amount": "Valor recebido (R$)",
+  "portfolio.dividend.kind": "Tipo",
+  "portfolio.dividend.date": "Data do pagamento",
+  "portfolio.dividend.saved":
+    "Provento registrado. É hora da colheita na sua cidade!",
+  "portfolio.dividend.hint":
+    "Proventos são declarados por você (o jogo não busca automaticamente).",
   "crop.corn": "milho",
   "crop.soy": "soja",
   "crop.coffee": "café",
