@@ -41,8 +41,13 @@ App (navegador) ──► asset_latest_prices (view) + positions/contributions (
      │
      ├─ lib/market-data/classify.ts   ativo → construção, carreira e variedade (café, soja…)
      ├─ lib/growth/growth.ts          valor → nível 1–10 → estágio de arte 1–5; cotas → densidade
-     └─ lib/portfolio/valuation.ts    valor, variação ponderada, lugar livre, mudas por aporte
+     ├─ lib/portfolio/valuation.ts    valor, variação ponderada, lugar livre, mudas por aporte
+     └─ lib/scoring/progress.ts       XP, nível da cidade, conquistas e bônus (Fase 4, derivados)
 ```
+
+## Progressão (Fase 4)
+
+Nada de XP guardado: `lib/scoring/progress.ts` (função pura) recalcula tudo a partir das posições, aportes, proventos e histórico de preços do jogador. As regras ficam em `config/progression.ts`. A cidade mostra o selo de nível (`components/progress/LevelBadge.tsx`), o aviso de conquistas novas e os bônus de diversificação (`lib/scoring/bonus.ts`, enfeites calculados como as mudas). A tela `/progresso` explica cada ponto. As carreiras secundárias ficam em `profiles.secondary_careers`.
 
 ## Sessão do jogo (Fase 2)
 

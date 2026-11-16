@@ -29,6 +29,7 @@ function market(overrides: Partial<PortfolioPosition> = {}): PortfolioPosition {
     changePct: 2,
     priceDate: "2026-11-16",
     mirror,
+    createdAt: "2026-11-01T12:00:00Z",
     ...overrides,
   };
 }
@@ -45,6 +46,7 @@ const fixed: PortfolioPosition = {
   changePct: null,
   priceDate: null,
   mirror: FIXED_INCOME_MIRROR,
+  createdAt: "2026-11-01T12:00:00Z",
 };
 
 describe("valuation", () => {

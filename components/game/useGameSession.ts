@@ -9,6 +9,7 @@ import {
 } from "@/lib/city/repository";
 import { SupabaseCityRepository } from "@/lib/city/supabase-repository";
 import type { PlacedBuilding } from "@/lib/city/types";
+import type { PricePoint } from "@/lib/journal/journal";
 import { PortfolioRepository } from "@/lib/portfolio/repository";
 import type {
   ContributionRecord,
@@ -44,6 +45,8 @@ export interface ReadySession {
   positions: PortfolioPosition[];
   contributions: ContributionRecord[];
   dividends: DividendRecord[];
+  /** Fechamentos dos ativos da carteira desde a posição mais antiga (até ~1 ano). */
+  history: Map<string, PricePoint[]>;
   /** true = a nuvem falhou e caímos no modo offline. */
   fellBack: boolean;
   /** Quando estes dados foram carregados (muda a cada recarga). */
@@ -67,9 +70,25 @@ async function connectLocal(fellBack: boolean): Promise<ReadySession> {
     positions: [],
     contributions: [],
     dividends: [],
+    history: new Map(),
     fellBack,
     loadedAt: Date.now(),
   };
+}
+
+async function loadHistory(
+  portfolio: PortfolioRepository,
+  positions: PortfolioPosition[],
+): Promise<Map<string, PricePoint[]>> {
+  const tickers = [
+    ...new Set(positions.flatMap((p) => (p.ticker ? [p.ticker] : []))),
+  ];
+  if (tickers.length === 0) return new Map();
+  // um pouco mais de um ano: o suficiente para as conquistas, sem pesar
+  const since = new Date(Date.now() - 400 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  return portfolio.priceHistory(tickers, since);
 }
 
 export async function connectGame(): Promise<ReadySession> {
@@ -93,6 +112,11 @@ export async function connectGame(): Promise<ReadySession> {
         portfolio.listContributions(),
         portfolio.listDividends(),
       ]);
+    // Histórico para a conquista "atravessou uma queda" (sem bloquear o jogo).
+    const history = await loadHistory(portfolio, positions).catch((e) => {
+      console.error("game: price history unavailable", e);
+      return new Map<string, PricePoint[]>();
+    });
     return {
       status: "ready",
       supabase,
@@ -105,6 +129,7 @@ export async function connectGame(): Promise<ReadySession> {
       positions,
       contributions,
       dividends,
+      history,
       fellBack: false,
       loadedAt: Date.now(),
     };

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 import {
   buildJournal,
@@ -9,9 +9,11 @@ import {
   type JournalTone,
 } from "@/lib/journal/journal";
 import { t } from "@/lib/i18n";
+import { progressFor } from "@/lib/scoring/session";
 
 import { BuildingIcon } from "../city/BuildingIcon";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
+import { achievementName } from "../progress/texts";
 
 // Diário da cidade: notícias geradas a partir da carteira, do histórico de
 // preços, dos aportes e dos proventos (lib/journal/journal.ts).
@@ -22,10 +24,8 @@ const TONE_STYLE: Record<JournalTone, string> = {
   level: "border-l-amber-400",
   seed: "border-l-lime-500",
   harvest: "border-l-yellow-400",
+  achievement: "border-l-violet-500",
 };
-
-/** Histórico dos últimos 35 dias é suficiente para comparar semanas. */
-const HISTORY_DAYS = 35;
 
 export function JournalScreen() {
   const { session } = useGameSession();
@@ -40,35 +40,36 @@ export function JournalScreen() {
 }
 
 function Journal({ session }: { session: ReadySession }) {
-  const [entries, setEntries] = useState<JournalEntry[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const { portfolio, positions, contributions, dividends } = session;
-    let cancelled = false;
-    const since = new Date(Date.now() - HISTORY_DAYS * 86_400_000)
-      .toISOString()
-      .slice(0, 10);
-    const tickers = positions
-      .map((p) => p.ticker)
-      .filter((x): x is string => Boolean(x));
-    const load = portfolio
-      ? portfolio.priceHistory(tickers, since)
-      : Promise.resolve(new Map());
-    load
-      .then((history) => {
-        if (!cancelled)
-          setEntries(
-            buildJournal({ positions, history, contributions, dividends }),
-          );
-      })
-      .catch((e: unknown) => {
-        console.error("journal:", e);
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
+  // O histórico de preços (cerca de 1 ano) já vem carregado com a sessão.
+  const entries = useMemo<JournalEntry[]>(() => {
+    const { positions, contributions, dividends, history } = session;
+    const progress = progressFor({
+      positions,
+      contributions,
+      dividends,
+      accountCreatedAt: session.profile.createdAt,
+      history,
+    });
+    const achievements: JournalEntry[] = progress.achievements.flatMap((a) =>
+      a.unlockedOn
+        ? [
+            {
+              id: `achievement-${a.id}`,
+              date: a.unlockedOn,
+              tone: "achievement" as const,
+              buildingType: "statue",
+              text: t("journal.achievement", { name: achievementName(a.id) }),
+            },
+          ]
+        : [],
+    );
+    return buildJournal({
+      positions,
+      history,
+      contributions,
+      dividends,
+      extra: achievements,
+    });
   }, [session]);
 
   return (
@@ -83,21 +84,13 @@ function Journal({ session }: { session: ReadySession }) {
         </Link>
       </header>
       <p className="text-sm text-gray-600">{t("journal.intro")}</p>
-      {failed && (
-        <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-          {t("portfolio.error")}
-        </p>
-      )}
-      {entries === null && !failed && (
-        <p className="text-sm text-gray-500">{t("city.loading")}</p>
-      )}
-      {entries?.length === 0 && (
+      {entries.length === 0 && (
         <p className="rounded-2xl bg-white p-4 text-sm shadow-sm">
           {t("journal.empty")}
         </p>
       )}
       <ol className="flex flex-col gap-2" data-testid="journal">
-        {entries?.map((e) => (
+        {entries.map((e) => (
           <li
             key={e.id}
             className={`flex items-center gap-3 rounded-2xl border-l-4 bg-white p-3 shadow-sm ${TONE_STYLE[e.tone]}`}

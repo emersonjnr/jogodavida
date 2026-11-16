@@ -64,6 +64,8 @@ const C = {
   stripe: 0xf5d04e,
 } as const;
 
+const PATH_SAND = 0xe3c896;
+
 const ROOFS = [0xd9534f, 0x3f7cc0, 0x8e5ea2, 0x2f8f6b, 0xe07b39] as const;
 const WALLS = [0xf6e7c8, 0xf3d6c6, 0xe6efdc, 0xf7f0e3, 0xdfe8f1] as const;
 const AWNINGS = [0xe74c3c, 0x27ae60, 0x2e86de, 0xf39c12] as const;
@@ -103,6 +105,12 @@ export function drawBuilding(
       return drawTree(pen, ctx.seed);
     case "road":
       return drawRoad(pen, ctx.links);
+    case "plaza":
+      return drawPlaza(pen);
+    case "park":
+      return drawPark(pen, ctx.seed);
+    case "statue":
+      return drawStatue(pen);
     default:
       pen.shadow(0.25, 0.25, 0.5, 0.5);
       pen.box(0.25, 0.25, 0, 0.5, 0.5, 14, 0x9ca3af);
@@ -1014,4 +1022,171 @@ function drawRoad(pen: IsoPen, links: RoadLinks | null): ArtResult {
   }
   if (ends.length === 0) pen.ellipse(C.stripe, p(0.5, 0.5), 10, 5, 0.8);
   return { height: 3, smoke: [], sparkle: [] };
+}
+
+// ======================= BÔNUS DE DIVERSIFICAÇÃO =======================
+// Aparecem sozinhos quando a cidade tem construções em vários setores
+// (3 = praça, 5 = parque, 7 = estátua). São enfeites: nunca dão dinheiro.
+
+function paving(pen: IsoPen, w: number, d: number): void {
+  const p = pen.p.bind(pen);
+  pen.poly(0xd9d2c3, [p(0, 0), p(w, 0), p(w, d), p(0, d)]);
+  for (let i = 1; i < w * 4; i++)
+    pen.line(0xc4bba8, p(i / 4, 0), p(i / 4, d), 1, 0.6);
+  for (let j = 1; j < d * 4; j++)
+    pen.line(0xc4bba8, p(0, j / 4), p(w, j / 4), 1, 0.6);
+  pen.outline(0xa89f8c, [p(0, 0), p(w, 0), p(w, d), p(0, d)], 2, 0.8);
+}
+
+function bench(pen: IsoPen, u: number, v: number, alongU: boolean): void {
+  const [w, d] = alongU ? [0.42, 0.12] : [0.12, 0.42];
+  pen.box(u, v, 3, w, d, 2, C.wood, { top: C.woodTop, edges: false });
+  if (alongU) pen.box(u, v, 5, w, 0.04, 5, C.wood, { edges: false });
+  else pen.box(u, v, 5, 0.04, d, 5, C.wood, { edges: false });
+}
+
+function lamp(pen: IsoPen, u: number, v: number): Point {
+  const b = pen.p(u, v);
+  pen.rect(0x37474f, b.x - 1, b.y - 26, 2, 26);
+  pen.circle(0xfff3c4, { x: b.x, y: b.y - 28 }, 3.5);
+  pen.circle(0xffffff, { x: b.x - 1, y: b.y - 29 }, 1.2, 0.8);
+  return { x: b.x, y: b.y - 28 };
+}
+
+function drawPlaza(pen: IsoPen): ArtResult {
+  paving(pen, 2, 2);
+  for (const [u, v] of [
+    [0.25, 0.25],
+    [1.75, 0.25],
+    [0.25, 1.75],
+    [1.75, 1.75],
+  ] as const) {
+    const b = pen.p(u, v);
+    pen.ellipse(0x6d4c41, b, 22, 11);
+    flowerBed(pen, u, v + 0.05, Math.round(u * 7 + v * 3));
+  }
+  bench(pen, 0.8, 0.12, true);
+  bench(pen, 0.12, 0.8, false);
+  // chafariz de dois andares
+  const c = pen.p(1, 1);
+  pen.ellipse(0x1b3a1f, { x: c.x + 3, y: c.y + 2 }, 64, 28, 0.15);
+  pen.cylinder(1, 1, 0, 28, 7, 0xbdb5a6);
+  pen.ellipse(0x5cc1e6, { x: c.x, y: c.y - 7 }, 50, 22);
+  pen.ellipse(0x9be3f7, { x: c.x - 8, y: c.y - 9 }, 18, 6, 0.7);
+  pen.cylinder(1, 1, 7, 4, 14, 0xcfc8ba);
+  pen.cylinder(1, 1, 21, 12, 4, 0xbdb5a6);
+  pen.ellipse(0x5cc1e6, { x: c.x, y: c.y - 25 }, 20, 9);
+  // jatos d'água
+  for (const dx of [-7, 0, 7]) {
+    pen.line(
+      0xd6f4ff,
+      { x: c.x, y: c.y - 34 },
+      { x: c.x + dx * 2, y: c.y - 12 },
+      1.5,
+      0.8,
+    );
+  }
+  pen.circle(0xe6f9ff, { x: c.x, y: c.y - 36 }, 3);
+  const l1 = lamp(pen, 1.85, 1.0);
+  const l2 = lamp(pen, 1.0, 1.85);
+  return {
+    height: 44,
+    smoke: [],
+    sparkle: [{ x: c.x, y: c.y - 36 }, { x: c.x - 10, y: c.y - 9 }, l1, l2],
+  };
+}
+
+function drawPark(pen: IsoPen, seed: number): ArtResult {
+  const p = pen.p.bind(pen);
+  pen.poly(0x7ccf62, [p(0, 0), p(2, 0), p(2, 2), p(0, 2)]);
+  // caminhos em cruz
+  pen.poly(PATH_SAND, [p(0.9, 0), p(1.1, 0), p(1.1, 2), p(0.9, 2)]);
+  pen.poly(PATH_SAND, [p(0, 0.9), p(2, 0.9), p(2, 1.1), p(0, 1.1)]);
+  pen.outline(0x5fa64a, [p(0, 0), p(2, 0), p(2, 2), p(0, 2)], 2, 0.7);
+  // laguinho com patinho
+  const lake = pen.p(1.5, 1.5);
+  pen.ellipse(0x9a8a6e, lake, 42, 20);
+  pen.ellipse(0x5cc1e6, lake, 36, 16);
+  pen.ellipse(0xffffff, { x: lake.x + 4, y: lake.y - 2 }, 6, 3);
+  pen.circle(0x2e7d32, { x: lake.x + 1, y: lake.y - 5 }, 2);
+  // árvores nos cantos de trás
+  for (const [u, v] of [
+    [0.4, 0.4],
+    [1.6, 0.4],
+    [0.4, 1.6],
+  ] as const) {
+    const b = pen.p(u, v);
+    pen.ellipse(0x1b3a1f, { x: b.x + 4, y: b.y + 1 }, 24, 10, 0.16);
+    pen.rect(C.trunk, b.x - 2, b.y - 12, 4, 12);
+    pen.circle(0x3a8f3e, { x: b.x + 4, y: b.y - 18 }, 8);
+    pen.circle(0x4caf50, { x: b.x - 4, y: b.y - 19 }, 8);
+    pen.circle(0x7bd389, { x: b.x - 1, y: b.y - 25 }, 6);
+  }
+  // coreto no cruzamento
+  const g = pen.p(1, 1);
+  pen.cylinder(1, 1, 0, 14, 4, 0xf3efe4);
+  for (const dx of [-11, -4, 4, 11])
+    pen.rect(0xffffff, g.x + dx - 1, g.y - 20, 2, 16);
+  pen.tri(
+    0xd9534f,
+    { x: g.x - 17, y: g.y - 19 },
+    { x: g.x, y: g.y - 36 },
+    { x: g.x, y: g.y - 15 },
+  );
+  pen.tri(
+    0xb8433f,
+    { x: g.x, y: g.y - 15 },
+    { x: g.x, y: g.y - 36 },
+    { x: g.x + 17, y: g.y - 19 },
+  );
+  pen.circle(C.gold, { x: g.x, y: g.y - 37 }, 2);
+  bench(pen, 0.15, 1.3, false);
+  flowerBed(pen, 1.7, 0.95, seed);
+  return { height: 42, smoke: [], sparkle: [{ x: g.x, y: g.y - 37 }] };
+}
+
+/** Estátua da Cora (a coruja mentora) em dourado, num pedestal. */
+function drawStatue(pen: IsoPen): ArtResult {
+  pen.shadow(0.15, 0.15, 0.7, 0.7);
+  pen.box(0.15, 0.15, 0, 0.7, 0.7, 4, C.stone, { top: C.stoneLight });
+  pen.box(0.3, 0.3, 4, 0.4, 0.4, 14, C.marble);
+  const b = pen.p(0.5, 0.5, 18);
+  const gold = C.gold;
+  const dark = shade(gold, 0.75);
+  pen.ellipse(dark, { x: b.x, y: b.y - 2 }, 16, 6);
+  pen.ellipse(gold, { x: b.x, y: b.y - 11 }, 15, 18);
+  pen.ellipse(shade(gold, 1.15), { x: b.x - 2, y: b.y - 9 }, 8, 10);
+  pen.circle(gold, { x: b.x, y: b.y - 23 }, 7.5);
+  pen.tri(
+    dark,
+    { x: b.x - 7, y: b.y - 27 },
+    { x: b.x - 4, y: b.y - 34 },
+    { x: b.x - 2, y: b.y - 28 },
+  );
+  pen.tri(
+    dark,
+    { x: b.x + 7, y: b.y - 27 },
+    { x: b.x + 4, y: b.y - 34 },
+    { x: b.x + 2, y: b.y - 28 },
+  );
+  pen.circle(0xfff8e1, { x: b.x - 3, y: b.y - 23 }, 2.6);
+  pen.circle(0xfff8e1, { x: b.x + 3, y: b.y - 23 }, 2.6);
+  pen.circle(dark, { x: b.x - 3, y: b.y - 23 }, 1.1);
+  pen.circle(dark, { x: b.x + 3, y: b.y - 23 }, 1.1);
+  pen.tri(
+    shade(gold, 0.6),
+    { x: b.x - 1.5, y: b.y - 20 },
+    { x: b.x + 1.5, y: b.y - 20 },
+    { x: b.x, y: b.y - 17 },
+  );
+  // plaquinha no pedestal
+  pen.onLeft(shade(C.gold, 0.9), 0.7, 0.38, 0.62, 7, 12);
+  return {
+    height: 54,
+    smoke: [],
+    sparkle: [
+      { x: b.x - 4, y: b.y - 26 },
+      { x: b.x + 3, y: b.y - 12 },
+    ],
+  };
 }

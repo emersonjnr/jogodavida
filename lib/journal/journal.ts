@@ -17,7 +17,8 @@ export interface PricePoint {
   close: number;
 }
 
-export type JournalTone = "up" | "down" | "level" | "seed" | "harvest";
+export type JournalTone =
+  "up" | "down" | "level" | "seed" | "harvest" | "achievement";
 
 export interface JournalEntry {
   id: string;
@@ -32,6 +33,8 @@ export interface JournalInput {
   history: ReadonlyMap<string, readonly PricePoint[]>;
   contributions: readonly ContributionRecord[];
   dividends: readonly DividendRecord[];
+  /** Notícias prontas vindas de fora (ex.: conquistas da Fase 4). */
+  extra?: readonly JournalEntry[];
 }
 
 /** Variação mínima (fração) para virar notícia; abaixo disso é "semana tranquila". */
@@ -150,12 +153,14 @@ export function buildJournal(input: JournalInput): JournalEntry[] {
 
   // Mais recentes primeiro; no mesmo dia, colheitas e níveis antes das oscilações.
   const order: Record<JournalTone, number> = {
-    harvest: 0,
-    level: 1,
-    seed: 2,
-    up: 3,
-    down: 3,
+    achievement: 0,
+    harvest: 1,
+    level: 2,
+    seed: 3,
+    up: 4,
+    down: 4,
   };
+  entries.push(...(input.extra ?? []));
   return entries.sort(
     (a, b) => b.date.localeCompare(a.date) || order[a.tone] - order[b.tone],
   );

@@ -11,6 +11,41 @@ export function BuildingIcon({ slug }: { slug: string }) {
 }
 
 const ICONS: Record<string, React.ReactNode> = {
+  plaza: (
+    <>
+      <ellipse cx="20" cy="30" rx="17" ry="7" fill="#d9d2c3" />
+      <ellipse cx="20" cy="27" rx="11" ry="4.5" fill="#bdb5a6" />
+      <ellipse cx="20" cy="25.5" rx="9" ry="3.5" fill="#5cc1e6" />
+      <rect x="18.5" y="13" width="3" height="12" fill="#cfc8ba" />
+      <ellipse cx="20" cy="13" rx="6" ry="2.5" fill="#5cc1e6" />
+      <path
+        d="M20 6 Q14 9 14 14 M20 6 Q26 9 26 14"
+        stroke="#d6f4ff"
+        strokeWidth="1.5"
+        fill="none"
+      />
+    </>
+  ),
+  park: (
+    <>
+      <ellipse cx="20" cy="30" rx="17" ry="7" fill="#7ccf62" />
+      <ellipse cx="27" cy="31" rx="7" ry="3" fill="#5cc1e6" />
+      <rect x="9" y="18" width="2.5" height="10" fill="#7b5233" />
+      <circle cx="10" cy="16" r="6" fill="#4caf50" />
+      <path d="M14 22 L22 12 L30 22 Z" fill="#d9534f" />
+      <rect x="16" y="22" width="12" height="5" fill="#f3efe4" />
+    </>
+  ),
+  statue: (
+    <>
+      <rect x="11" y="28" width="18" height="6" fill="#b9b2a5" />
+      <rect x="14" y="20" width="12" height="9" fill="#f3efe4" />
+      <ellipse cx="20" cy="15" rx="6" ry="7" fill="#f2c14e" />
+      <circle cx="20" cy="9" r="4.5" fill="#f2c14e" />
+      <circle cx="18" cy="9" r="1.5" fill="#fff8e1" />
+      <circle cx="22" cy="9" r="1.5" fill="#fff8e1" />
+    </>
+  ),
   grove: (
     <>
       <rect x="18" y="26" width="3" height="10" fill="#7b5233" />

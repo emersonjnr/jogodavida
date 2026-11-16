@@ -50,7 +50,12 @@ import { getCareer, unlockedBuildingSlugs } from "@/config/careers";
 import { currentQuest, nextTip } from "@/config/mentor";
 import type { MessageKey } from "@/locales/pt-BR";
 
+import { bonusExtras } from "@/lib/scoring/bonus";
+import { progressFor } from "@/lib/scoring/session";
+
 import { AvatarView } from "../game/AvatarView";
+import { AchievementToast } from "../progress/AchievementToast";
+import { LevelBadge } from "../progress/LevelBadge";
 import { MentorBubble, OwlIcon } from "../game/Mentor";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
 import { BuildingIcon } from "./BuildingIcon";
@@ -120,7 +125,22 @@ function CityEditor({ session }: { session: ReadySession }) {
   );
   const hasPortfolio = session.positions.length > 0;
   const summary = summarize(session.positions);
-  const unlocked = unlockedBuildingSlugs(profile.mainCareer);
+  const unlocked = unlockedBuildingSlugs(
+    profile.mainCareer,
+    profile.secondaryCareers,
+  );
+  // Progressão (Fase 4): recalculada a partir dos dados do jogador.
+  const progress = useMemo(
+    () =>
+      progressFor({
+        positions: session.positions,
+        contributions: session.contributions,
+        dividends: session.dividends,
+        accountCreatedAt: profile.createdAt,
+        history: session.history,
+      }),
+    [session, profile.createdAt],
+  );
   const career = getCareer(profile.mainCareer);
   const [tip, setTip] = useState<MessageKey | null>(null);
   const [questHidden, setQuestHidden] = useState(false);
@@ -157,10 +177,17 @@ function CityEditor({ session }: { session: ReadySession }) {
     }),
     [layout, positionsById],
   );
-  const extras = useMemo(
-    () => seedlingExtras(session.contributions, layout, footprintOf),
-    [session.contributions, layout],
-  );
+  const extras = useMemo(() => {
+    const seedlings = seedlingExtras(
+      session.contributions,
+      layout,
+      footprintOf,
+    );
+    return [
+      ...seedlings,
+      ...bonusExtras(progress.bonuses, layout, seedlings, footprintOf),
+    ];
+  }, [session.contributions, layout, progress.bonuses]);
 
   const selected = layout.buildings.find((b) => b.id === selectedId) ?? null;
   const quest = currentQuest(
@@ -453,6 +480,8 @@ function CityEditor({ session }: { session: ReadySession }) {
                 </div>
               </div>
             </div>
+            <LevelBadge progress={progress} />
+            <AchievementToast achievements={progress.achievements} />
             {message && (
               <div
                 role="status"

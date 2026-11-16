@@ -97,7 +97,7 @@ export class PortfolioRepository {
     const { data, error } = await this.supabase
       .from("positions")
       .select(
-        "id, kind, ticker, label, quantity, average_price, fixed_value, assets(ticker, name, asset_type, sub_type, sector, subsector)",
+        "id, kind, ticker, label, quantity, average_price, fixed_value, created_at, assets(ticker, name, asset_type, sub_type, sector, subsector)",
       )
       .order("created_at");
     if (error) throw error;
@@ -121,6 +121,7 @@ export class PortfolioRepository {
         changePct: price?.change_pct ?? null,
         priceDate: price?.price_date ?? null,
         mirror: market ? mirrorForAsset(info(asset)) : FIXED_INCOME_MIRROR,
+        createdAt: r.created_at,
       };
     });
   }
@@ -178,17 +179,24 @@ export class PortfolioRepository {
   ): Promise<Map<string, PricePoint[]>> {
     const history = new Map<string, PricePoint[]>();
     if (tickers.length === 0) return history;
-    const { data, error } = await this.supabase
-      .from("asset_prices")
-      .select("ticker, price_date, close")
-      .in("ticker", tickers)
-      .gte("price_date", since)
-      .order("price_date");
-    if (error) throw error;
-    for (const row of data ?? []) {
-      const list = history.get(row.ticker) ?? [];
-      list.push({ date: row.price_date, close: row.close });
-      history.set(row.ticker, list);
+    // O servidor devolve no máximo 1.000 linhas por vez: busca em páginas.
+    const PAGE = 1000;
+    for (let from = 0; from < 50 * PAGE; from += PAGE) {
+      const { data, error } = await this.supabase
+        .from("asset_prices")
+        .select("ticker, price_date, close")
+        .in("ticker", tickers)
+        .gte("price_date", since)
+        .order("price_date")
+        .order("ticker")
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      for (const row of data ?? []) {
+        const list = history.get(row.ticker) ?? [];
+        list.push({ date: row.price_date, close: row.close });
+        history.set(row.ticker, list);
+      }
+      if ((data ?? []).length < PAGE) break;
     }
     return history;
   }

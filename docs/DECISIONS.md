@@ -185,3 +185,23 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
 - **Câmera:** ao abrir, ela enquadra as construções com zoom entre 1 e 1,9, em vez de mostrar a ilha inteira com tudo pequeno. A roda do mouse ou a pinça continuam afastando.
 - **Desempenho:** o cenário tem milhares de formas. Um Graphics do Phaser é refeito a cada quadro, então o cenário parado é "assado" em 4 imagens (`game/art/bake.ts`), com resolução dobrada para ficar nítido com zoom e respeitando o limite de textura do aparelho. No navegador de teste (sem placa de vídeo), a taxa subiu de 33 para 60 quadros por segundo.
 - **Bug corrigido junto:** duas montagens da tela ao mesmo tempo (o React em modo de desenvolvimento faz isso) criavam **dois usuários anônimos**, e o perfil podia ficar ligado ao usuário errado ("Algo deu errado" no primeiro passo). Agora `ensureSession` reaproveita o login em andamento. O teste `lib/city/supabase-repository.test.ts` falha sem a correção.
+
+## 026: Progressão derivada dos dados, sem XP guardado (2026-11-16)
+
+- **Decisão:** XP, nível da cidade, conquistas e bônus são **recalculados** sempre pela função pura `computeProgress` (`lib/scoring/progress.ts`), a partir do que o jogador registrou: posições, aportes, proventos e histórico de preços. Nada fica guardado que possa sair de sincronia: se um aporte é corrigido, o XP se corrige junto. As colunas `profiles.level` e `xp` continuam sem uso por enquanto; na Fase 5 (rankings) o servidor fará o mesmo cálculo.
+- **Só comportamento, nunca reais (PROMPT 6.3):**
+  - constância: +100 por mês com aporte e +50 por mês na maior sequência;
+  - diversificação: +150 por setor;
+  - reserva de emergência: +200;
+  - paciência: +10 por mês segurando cada posição, até 24 meses;
+  - colheitas: +30 por mês com provento.
+
+  Um teste garante que R$ 100 e R$ 10.000 por mês dão o mesmo XP.
+
+- **Nível da cidade** = XP + tempo de casa (+50 por mês de conta, até 36). O nível n pede 150 × (n−1) × n ÷ 2 pontos, com teto no nível 50. As regras ficam em `config/progression.ts`.
+- **Setor** = a carreira do espelho do ativo (decisão 020): agro, imóveis, reserva, varejo etc.
+- **Conquistas:** as 5 do PROMPT ("Primeiro aporte", "6 meses seguidos aportando", "Primeira colheita", "Cidade diversificada", "Atravessou uma queda sem vender em pânico"), mais "Reserva de emergência" e "Um ano de cidade". "Atravessou uma queda" exige queda de 10% do pico desde que o jogador tem o ativo, e que ele ainda o tenha. Para isso a sessão carrega cerca de 1 ano de preços, em páginas de 1.000 linhas (limite do servidor). Verificado ao vivo: VGIA11 caiu de R$ 9,10 para R$ 8,15 (−10,4%) em novembro.
+- **Bônus de diversificação:** com 3 setores aparece uma praça com chafariz, com 5 um parque com coreto e com 7 uma estátua dourada da Cora. São enfeites calculados como as mudas (`lib/scoring/bonus.ts`), nunca dinheiro.
+- **Carreiras secundárias:** abrem vagas nos níveis 4, 8 e 12 e liberam construções na paleta. Ficam em `profiles.secondary_careers` (migration `20261119000000`). O banco garante no máximo 3, com slugs válidos e sem repetir a principal. Como só liberam enfeites na paleta, o servidor não confere o nível.
+- **Avisos e diário:** conquistas novas aparecem num aviso na cidade. O que "já foi visto" fica no navegador (só conveniência) e só é marcado depois de aparecer de verdade; o teste em StrictMode falha sem essa correção. Cada conquista também vira notícia no diário.
+- **Limite honesto:** como a carteira é autodeclarada (decisão 022), o jogador pode inventar aportes. Por isso a progressão premia hábitos e nunca vira vantagem em dinheiro. Para rankings (Fase 5) vale o mesmo cuidado.

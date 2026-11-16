@@ -397,6 +397,85 @@ export const ptBR = {
   "city.selected.confirmRemove": "Confirmar remoção",
   "city.selected.close": "Fechar",
 
+  "career.bonus": "Bônus de diversificação",
+  "building.plaza": "Praça",
+  "building.park": "Parque",
+  "building.statue": "Estátua da Cora",
+
+  "progress.title": "Meu progresso",
+  "progress.badge.short": "Nível",
+  "progress.badge.label": "Nível {level} da cidade: ver meu progresso",
+  "progress.level": "Cidade nível {level}",
+  "progress.toNext": "Faltam {points} pontos para o nível {level}.",
+  "progress.explain":
+    "O nível da cidade vem dos seus HÁBITOS: aportar com constância, diversificar, ter reserva de emergência e ter paciência. Nenhum ponto vem do valor em reais, então quem investe R$ 100 por mês sobe tão rápido quanto quem investe R$ 10 mil.",
+  "progress.xp.title": "De onde veio o seu XP ({xp} no total)",
+  "progress.xp.contributionMonth": "Constância",
+  "progress.xp.contributionMonth.rule":
+    "+100 por mês diferente em que você registrou um aporte, de qualquer valor.",
+  "progress.xp.streak": "Sequência de meses",
+  "progress.xp.streak.rule":
+    "+50 por mês a mais na sua maior sequência de meses seguidos aportando.",
+  "progress.xp.sector": "Diversificação",
+  "progress.xp.sector.rule":
+    "+150 por setor diferente na cidade (agro, imóveis, reserva, varejo...). Espalhar o risco protege o patrimônio.",
+  "progress.xp.reserve": "Reserva de emergência",
+  "progress.xp.reserve.rule":
+    "+200 por ter um Cofre (renda fixa). A reserva evita vender investimentos às pressas num imprevisto.",
+  "progress.xp.holding": "Paciência",
+  "progress.xp.holding.rule":
+    "+10 por mês completo segurando cada investimento (até 24 meses por investimento).",
+  "progress.xp.harvest": "Colheitas",
+  "progress.xp.harvest.rule":
+    "+30 por mês em que você registrou proventos (dividendos, JCP, rendimentos).",
+  "progress.tenure": "Tempo de casa: {months} meses",
+  "progress.tenure.rule":
+    "+{points} pontos de nível por mês de cidade, até {cap} meses.",
+  "progress.xp.fair":
+    "Os pontos são recalculados a partir do que você registrou. Se corrigir um aporte, o XP se corrige junto.",
+  "progress.achievements": "Conquistas ({count} de {total})",
+  "progress.unlockedOn": "Conquistada em {date}",
+  "progress.sectors": "Setores da cidade: {count}",
+  "progress.sectors.none":
+    "Nenhum setor ainda. Registre um investimento na Carteira para a cidade começar a crescer.",
+  "progress.bonus.got": "Na sua cidade!",
+  "progress.bonus.need": "{sectors} setores",
+  "progress.bonus.next": "Falta {missing} setor(es) para ganhar: {name}.",
+  "progress.bonus.all": "Você ganhou todos os bônus de diversificação!",
+  "progress.diversification.explain":
+    "Diversificar é não colocar todos os ovos na mesma cesta: quando um setor vai mal, outros podem ir bem. Os bônus são só enfeites na cidade, nunca dinheiro, e o jogo não indica em que investir.",
+  "progress.careers.title": "Carreiras secundárias",
+  "progress.careers.explain":
+    "Abra outras carreiras para liberar mais construções na paleta. Novas vagas abrem nos níveis {levels} da cidade.",
+  "progress.careers.choose": "Você tem {count} vaga(s). Escolha uma carreira:",
+  "progress.careers.close": "Fechar carreira",
+  "progress.careers.nextSlot": "A próxima vaga abre no nível {level}.",
+  "progress.careers.allSlots": "Todas as vagas de carreira estão abertas.",
+  "progress.toast.one": "Nova conquista!",
+  "progress.toast.many": "{count} novas conquistas!",
+  "progress.toast.see": "Ver",
+
+  "journal.achievement": "🏆 Conquista desbloqueada: {name}!",
+  "achievement.first_contribution": "Primeiro aporte",
+  "achievement.first_contribution.how":
+    "Registre um investimento ou um aporte na Carteira.",
+  "achievement.emergency_reserve": "Reserva de emergência",
+  "achievement.emergency_reserve.how":
+    "Registre uma renda fixa (ex.: Tesouro Selic, CDB de liquidez diária): ela vira o seu Cofre.",
+  "achievement.first_harvest": "Primeira colheita",
+  "achievement.first_harvest.how":
+    "Registre um provento recebido (dividendo, JCP ou rendimento).",
+  "achievement.diversified": "Cidade diversificada",
+  "achievement.diversified.how": "Tenha construções em 3 setores diferentes.",
+  "achievement.streak_6": "6 meses seguidos aportando",
+  "achievement.streak_6.how":
+    "Registre aportes em 6 meses seguidos, de qualquer valor.",
+  "achievement.held_through_drop": "Atravessou uma queda",
+  "achievement.held_through_drop.how":
+    "Continue com um investimento mesmo depois de ele cair 10% do ponto mais alto. Quedas fazem parte: vender em pânico costuma transformar uma queda temporária em perda real.",
+  "achievement.one_year": "Um ano de cidade",
+  "achievement.one_year.how": "Complete 12 meses de cidade.",
+
   "wealth.label": "Patrimônio",
   "wealth.simulated": "simulação",
   "wealth.lastTick": "{change} no último pregão",

@@ -16,6 +16,7 @@ const coffee: PortfolioPosition = {
   changePct: 1,
   priceDate: "2026-11-16",
   mirror: { buildingType: "garden", career: "farmer", variety: "coffee" },
+  createdAt: "2026-11-01T12:00:00Z",
 };
 
 describe("weeklyMove", () => {

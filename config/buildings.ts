@@ -122,6 +122,20 @@ export const BUILDING_TYPES: readonly BuildingType[] = [
     virtual: true,
     footprint: { w: 1, h: 1 },
   },
+  ...(
+    [
+      ["plaza", 2],
+      ["park", 2],
+      ["statue", 1],
+    ] as const
+  ).map(([slug, size]): BuildingType => ({
+    slug,
+    nameKey: `building.${slug}`,
+    careerKey: "career.bonus",
+    kind: "decor",
+    virtual: true,
+    footprint: { w: size, h: size },
+  })),
   {
     slug: "tree",
     nameKey: "building.tree",

@@ -136,10 +136,15 @@ export function isChoosableCareer(slug: string): boolean {
 
 /**
  * Construções liberadas na paleta: as das carreiras obrigatórias,
- * as da carreira principal e todos os enfeites (decoração).
+ * as da carreira principal, as das secundárias e todos os enfeites.
  */
-export function unlockedBuildingSlugs(mainCareer: string | null): string[] {
-  const careers = CAREERS.filter((c) => c.mandatory || c.slug === mainCareer);
+export function unlockedBuildingSlugs(
+  mainCareer: string | null,
+  secondary: readonly string[] = [],
+): string[] {
+  const careers = CAREERS.filter(
+    (c) => c.mandatory || c.slug === mainCareer || secondary.includes(c.slug),
+  );
   const fromCareers = careers.flatMap((c) => c.buildings);
   const decor = BUILDING_TYPES.filter(
     (t) => t.kind === "decor" && !t.virtual,

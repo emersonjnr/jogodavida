@@ -19,6 +19,8 @@ export interface PortfolioPosition {
   changePct: number | null;
   priceDate: string | null;
   mirror: Mirror;
+  /** Quando a posição foi registrada no jogo (ISO). */
+  createdAt: string;
 }
 
 export interface ContributionRecord {

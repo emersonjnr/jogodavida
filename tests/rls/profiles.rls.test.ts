@@ -63,6 +63,26 @@ describe.skipIf(!url || !key)("RLS: profiles", () => {
     await a.rpc("delete_my_account");
   });
 
+  it("limits secondary careers (max 3, valid slugs, not the main one)", async () => {
+    const a = newPlayer();
+    const user = (await a.auth.signInAnonymously()).data.user!;
+    const set = (secondary_careers: string[], main_career_id = "farmer") =>
+      a
+        .from("profiles")
+        .update({ main_career_id, secondary_careers })
+        .eq("id", user.id)
+        .select("secondary_careers");
+
+    const ok = await set(["builder", "merchant"]);
+    expect(ok.error).toBeNull();
+    expect(ok.data).toEqual([{ secondary_careers: ["builder", "merchant"] }]);
+    expect((await set(["a", "b", "c", "d"])).error).not.toBeNull();
+    expect((await set(["Bad Slug!"])).error).not.toBeNull();
+    expect((await set(["farmer"])).error).not.toBeNull();
+
+    await a.rpc("delete_my_account");
+  });
+
   it("deletes the account and everything the player owns", async () => {
     const a = newPlayer();
     const user = (await a.auth.signInAnonymously()).data.user!;

@@ -301,6 +301,7 @@ export type Database = {
           main_career_id: string | null;
           onboarding_completed_at: string | null;
           privacy_show_values: boolean;
+          secondary_careers: string[];
           terms_accepted_at: string | null;
           updated_at: string;
           username: string | null;
@@ -315,6 +316,7 @@ export type Database = {
           main_career_id?: string | null;
           onboarding_completed_at?: string | null;
           privacy_show_values?: boolean;
+          secondary_careers?: string[];
           terms_accepted_at?: string | null;
           updated_at?: string;
           username?: string | null;
@@ -329,6 +331,7 @@ export type Database = {
           main_career_id?: string | null;
           onboarding_completed_at?: string | null;
           privacy_show_values?: boolean;
+          secondary_careers?: string[];
           terms_accepted_at?: string | null;
           updated_at?: string;
           username?: string | null;
