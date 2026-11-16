@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // O Playwright abre um navegador de verdade e usa o app como um usuário (testes e2e).
-// Ele sobe o servidor de desenvolvimento sozinho antes de rodar os testes.
+// Ele sobe um servidor próprio na porta 3100, em modo offline (sem Supabase),
+// para os testes não criarem usuários de teste no banco de desenvolvimento.
+const PORT = 3100;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -9,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
   },
   projects: [
@@ -18,9 +21,10 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    command: `npx next dev --port ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
     timeout: 120_000,
+    env: { NEXT_PUBLIC_CITY_STORAGE: "local" },
   },
 });

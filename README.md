@@ -38,6 +38,7 @@ No dia a dia:
 npm run db:new -- nome_da_mudanca   # cria um arquivo novo em supabase/migrations
 npm run db:push                     # aplica as migrations novas no projeto dev
 npm run db:migrations               # lista quais migrations já foram aplicadas
+npm run db:types                    # regenera lib/supabase/database.types.ts a partir do banco
 ```
 
 A URL e a chave pública (publishable) ficam em **Project Settings → API Keys** no painel. Copie para o `.env.local`.
@@ -51,11 +52,17 @@ A URL e a chave pública (publishable) ficam em **Project Settings → API Keys*
 | `npm run format`    | Formata o código automaticamente (Prettier)     |
 | `npm test`          | Roda os testes unitários (Vitest)               |
 | `npm run test:e2e`  | Roda os testes no navegador (Playwright)        |
+| `npm run test:rls`  | Testa a privacidade (RLS) no banco dev real     |
 | `npm run build`     | Gera a versão de produção                       |
 
 Antes de rodar o `test:e2e` pela primeira vez, instale o navegador de teste com `npx playwright install chromium`.
 
 A cada `git commit`, o **Husky** roda o lint e o formatador só nos arquivos alterados. No GitHub, o **CI** (`.github/workflows/ci.yml`) roda typecheck, lint, formatação, testes e build a cada push.
+
+## O que já dá para fazer
+
+- `http://localhost:3000/cidade`: a cidade isométrica. Escolha uma construção na paleta e toque no chão. Arraste para mover o mapa e use a pinça ou a roda do mouse para dar zoom. Toque num prédio para subir ou baixar o nível (modo teste), mover ou remover.
+- Com o `.env.local` preenchido, a cidade é salva no Supabase (login anônimo). Sem ele, fica salva no navegador.
 
 ## Estrutura
 

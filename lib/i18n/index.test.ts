@@ -8,6 +8,11 @@ describe("t (translation helper)", () => {
   });
 
   it("falls back to Portuguese for an unknown locale", () => {
-    expect(t("disclaimer.text", "xx")).toBe(t("disclaimer.text"));
+    expect(t("disclaimer.text", undefined, "xx")).toBe(t("disclaimer.text"));
+  });
+
+  it("fills in parameters", () => {
+    expect(t("city.count.other", { count: 3 })).toBe("3 construções");
+    expect(t("city.selected.level", { level: 2, max: 5 })).toBe("Nível 2 de 5");
   });
 });

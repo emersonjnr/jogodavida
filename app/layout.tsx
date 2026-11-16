@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${nunito.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <div className="flex-1">{children}</div>
+        <div className="flex flex-1 flex-col">{children}</div>
         <footer className="border-t border-black/10 px-4 py-3 text-center">
           <Disclaimer className="mx-auto max-w-2xl opacity-80" />
         </footer>

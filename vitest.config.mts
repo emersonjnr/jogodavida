@@ -11,6 +11,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./tests/setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["node_modules", ".next", "tests/e2e", "supabase"],
+    // tests/rls roda separado (npm run test:rls), pois acessa o banco real.
+    exclude: ["node_modules", ".next", "tests/e2e", "tests/rls", "supabase"],
   },
 });

@@ -6,6 +6,17 @@ const dictionaries: Record<string, Messages> = {
   "pt-BR": ptBR,
 };
 
-export function t(key: MessageKey, locale = "pt-BR"): string {
-  return dictionaries[locale]?.[key] ?? ptBR[key];
+export type MessageParams = Record<string, string | number>;
+
+/** Traduz `key`, trocando `{nome}` pelos valores em `params`. */
+export function t(
+  key: MessageKey,
+  params?: MessageParams,
+  locale = "pt-BR",
+): string {
+  const text = dictionaries[locale]?.[key] ?? ptBR[key];
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
 }
