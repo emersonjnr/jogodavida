@@ -61,11 +61,45 @@ Deno.serve(async (req) => {
     /^Bearer\s+/i,
     "",
   );
+  // Modo job diário: o pg_cron chama com a senha e recalculamos todo mundo
+  // (assim os rankings ficam em dia mesmo para quem não abriu o jogo).
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  if (cronSecret && req.headers.get("x-cron-secret") === cronSecret) {
+    const { data, error } = await admin
+      .from("profiles")
+      .select("id")
+      .not("onboarding_completed_at", "is", null)
+      .limit(5000);
+    if (error) return json({ error: "internal" }, 500);
+    let ok = 0;
+    for (const { id } of data ?? []) {
+      try {
+        await refreshUser(admin, id);
+        ok++;
+      } catch (e) {
+        console.error("refresh-stats: user failed", id, e);
+      }
+    }
+    return json({ refreshed: ok, total: (data ?? []).length });
+  }
+
   const { data: auth, error: authError } = await admin.auth.getUser(token);
   if (authError || !auth.user) return json({ error: "unauthorized" }, 401);
-  const userId = auth.user.id;
-
   try {
+    return json(await refreshUser(admin, auth.user.id));
+  } catch (e) {
+    console.error("refresh-stats:", e);
+    return json({ error: "internal" }, 500);
+  }
+});
+
+type Admin = ReturnType<typeof createClient>;
+
+async function refreshUser(
+  admin: Admin,
+  userId: string,
+): Promise<{ level: number; xp: number }> {
+  {
     const [profileRes, positionsRes, contribRes, dividendsRes, buildingsRes] =
       await Promise.all([
         admin
@@ -208,6 +242,19 @@ Deno.serve(async (req) => {
       values,
     );
 
+    // Temporada = mês. No primeiro cálculo do mês guardamos o XP de partida;
+    // o ranking "Evolução" mostra quanto XP cada um ganhou desde então.
+    const season = saoPauloToday().slice(0, 7);
+    const { data: previous } = await admin
+      .from("public_profiles")
+      .select("season, season_xp_start, xp")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const seasonXpStart =
+      previous && previous.season === season
+        ? previous.season_xp_start
+        : (previous?.xp ?? 0);
+
     const { error: upsertError } = await admin.from("public_profiles").upsert({
       user_id: userId,
       username: profile.username,
@@ -217,6 +264,9 @@ Deno.serve(async (req) => {
       xp: progress.xp,
       sectors: progress.sectors,
       longest_streak: progress.longestStreak,
+      current_streak: progress.currentStreak,
+      season,
+      season_xp_start: Math.min(seasonXpStart, progress.xp),
       achievements: progress.achievements.filter((a) => a.unlockedOn),
       city,
       updated_at: new Date().toISOString(),
@@ -228,9 +278,6 @@ Deno.serve(async (req) => {
       .update({ level: progress.level, xp: progress.xp })
       .eq("id", userId);
 
-    return json({ level: progress.level, xp: progress.xp });
-  } catch (e) {
-    console.error("refresh-stats:", e);
-    return json({ error: "internal" }, 500);
+    return { level: progress.level, xp: progress.xp };
   }
-});
+}

@@ -500,6 +500,15 @@ function CityEditor({ session }: { session: ReadySession }) {
                   {t("friends.open")}
                 </Link>
               )}
+              {session.neighborhood && (
+                <Link
+                  href="/vizinhanca"
+                  className="pointer-events-auto rounded-full border-2 border-white bg-orange-500 px-3 py-2 text-xs font-extrabold text-white shadow-lg"
+                  data-testid="hood-link"
+                >
+                  {t("hood.open")}
+                </Link>
+              )}
             </div>
             <AchievementToast achievements={progress.achievements} />
             {message && (

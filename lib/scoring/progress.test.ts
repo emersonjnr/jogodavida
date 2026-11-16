@@ -4,6 +4,7 @@ import { pointsForLevel } from "@/config/progression";
 
 import {
   computeProgress,
+  currentStreak,
   firstDrawdown,
   fullMonthsBetween,
   levelForPoints,
@@ -47,6 +48,14 @@ describe("helpers", () => {
     // desde fevereiro: pico 12 → 10,7 é queda de 10,8%
     expect(firstDrawdown(history, "2026-02-01")).toBe("2026-03-20");
     expect(firstDrawdown(history, "2026-03-01", 0.2)).toBeNull();
+  });
+
+  it("current streak keeps last month's run while this month is open", () => {
+    const months = ["2026-08", "2026-09", "2026-10"];
+    expect(currentStreak(months, "2026-11-16")).toBe(3);
+    expect(currentStreak([...months, "2026-11"], "2026-11-16")).toBe(4);
+    expect(currentStreak(months, "2026-12-01")).toBe(0);
+    expect(currentStreak(["2025-12", "2026-01"], "2026-01-10")).toBe(2);
   });
 
   it("levels grow a bit harder each time", () => {

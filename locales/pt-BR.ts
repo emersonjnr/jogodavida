@@ -516,6 +516,70 @@ export const ptBR = {
     "Não dá para ver esta cidade: vocês não são amigos ou ela ainda não foi aberta depois da amizade.",
   "visit.privacy": "Você está só visitando. Valores em R$ nunca aparecem aqui.",
 
+  "hood.open": "Vizinhança",
+  "hood.title": "Vizinhança",
+  "hood.intro":
+    "Uma vizinhança é um grupo de até 30 pessoas que se ajudam a manter a constância: um desafio coletivo por mês, uma praça comum que ganha monumentos, rankings justos (sem reais) e um chat. Você participa de uma vizinhança por vez.",
+  "hood.join": "Entrar numa vizinhança",
+  "hood.codeLabel": "Código da vizinhança",
+  "hood.joinButton": "Entrar",
+  "hood.create": "Criar uma vizinhança",
+  "hood.nameLabel": "Nome (ex.: Rua das Flores)",
+  "hood.createButton": "Criar",
+  "hood.members": "{count} de 30 vizinhos",
+  "hood.copyLink": "Copiar convite",
+  "hood.leave": "Sair da vizinhança",
+  "hood.confirmLeave": "Confirmar saída",
+  "hood.challenge": "Desafio de {month}: juntos, {goal} aportes",
+  "hood.challenge.progress":
+    "{count} de {goal} aportes até agora. Qualquer valor conta: o que importa é a constância.",
+  "hood.challenge.done":
+    "🎉 Desafio cumprido! Um novo monumento apareceu na praça.",
+  "hood.square":
+    "Praça da vizinhança: {count} monumento(s) de desafios cumpridos.",
+  "hood.rankings": "Rankings da temporada",
+  "hood.board.streak": "Constância",
+  "hood.board.diversification": "Diversificação",
+  "hood.board.season": "Evolução do mês",
+  "hood.score.streak": "{score} mês(es) seguidos",
+  "hood.score.diversification": "{score} setor(es)",
+  "hood.score.season": "+{score} XP",
+  "hood.scope.hood": "Vizinhança",
+  "hood.scope.friends": "Amigos",
+  "hood.rankings.empty": "Ninguém por aqui ainda.",
+  "hood.rankings.fair":
+    "Os rankings medem hábitos (meses seguidos aportando, setores, XP do mês), nunca quanto dinheiro cada um tem nem quanto rendeu. Assim, quem investe pouco compete de igual para igual. Atualizados todo dia.",
+  "hood.chat": "Conversa da vizinhança",
+  "hood.chat.rules":
+    'Regras: respeito sempre. É proibido mandar comprar ou vender ativos específicos (ex.: "compre XXXX3"): isso não é dica de investimento. Use "Denunciar" se alguém passar dos limites. Com 3 denúncias, a mensagem some.',
+  "hood.chat.empty": "Nenhuma mensagem ainda. Diga oi!",
+  "hood.chat.me": "Você",
+  "hood.chat.former": "Ex-vizinho",
+  "hood.chat.hidden": "Escondida por denúncias (só você vê).",
+  "hood.chat.report": "Denunciar",
+  "hood.chat.reported": "Denunciada por você",
+  "hood.chat.placeholder": "Escreva uma mensagem…",
+  "hood.chat.send": "Enviar",
+  "hood.report.promotion": "Promove ativo",
+  "hood.report.offensive": "Ofensiva",
+  "hood.report.spam": "Spam",
+  "hood.report.other": "Outro",
+  "hood.error.already_member":
+    "Você já participa de uma vizinhança. Saia dela antes.",
+  "hood.error.invalid_code": "Não achamos nenhuma vizinhança com esse código.",
+  "hood.error.neighborhood_full": "Essa vizinhança já tem 30 pessoas.",
+  "hood.error.invalid_name":
+    "Escolha outro nome (de 3 a 40 letras, sem ofensas).",
+  "hood.error.message_empty": "Escreva alguma coisa.",
+  "hood.error.message_too_long":
+    "Mensagem longa demais (máximo de 300 letras).",
+  "hood.error.message_offensive": "Essa mensagem tem palavras ofensivas.",
+  "hood.error.message_promotion":
+    "No chat não vale mandar comprar ou vender ativos específicos: isso seria dica de investimento.",
+  "hood.error.message_rate_limit":
+    "Calma! Espere alguns segundos para mandar outra.",
+  "hood.error.unknown": "Algo deu errado. Tente de novo.",
+
   "wealth.label": "Patrimônio",
   "wealth.simulated": "simulação",
   "wealth.lastTick": "{change} no último pregão",

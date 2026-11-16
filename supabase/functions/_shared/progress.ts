@@ -63,6 +63,8 @@ export interface Progress {
   items: XpItem[];
   sectors: string[];
   longestStreak: number;
+  /** Meses seguidos com aporte até agora (o mês atual ainda está aberto). */
+  currentStreak: number;
   tenureMonths: number;
   tenurePoints: number;
   /** XP + tempo de casa: é o que define o nível. */
@@ -128,6 +130,26 @@ export function firstDrawdown(
     if (point.close <= peak * (1 - threshold)) return point.date;
   }
   return null;
+}
+
+/**
+ * Sequência ATUAL de meses seguidos com aporte. Se ainda não houve aporte
+ * neste mês, a sequência que terminou no mês passado continua valendo
+ * (o jogador ainda tem até o fim do mês).
+ */
+export function currentStreak(
+  months: readonly string[],
+  today: string,
+): number {
+  const set = new Set(months.map((m) => monthIndex(m)));
+  let index = monthIndex(today.slice(0, 7));
+  if (!set.has(index)) index -= 1;
+  let streak = 0;
+  while (set.has(index)) {
+    streak++;
+    index--;
+  }
+  return streak;
 }
 
 export function levelForPoints(points: number): number {
@@ -238,6 +260,7 @@ export function computeProgress(input: ProgressInput): Progress {
     items,
     sectors,
     longestStreak: streak.longest,
+    currentStreak: currentStreak(contributionMonths, today),
     tenureMonths,
     tenurePoints,
     points,

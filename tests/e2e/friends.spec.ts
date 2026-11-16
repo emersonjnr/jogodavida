@@ -24,3 +24,16 @@ test("friends need the cloud: offline city hides the button and explains", async
   await page.goto("/visitar?id=00000000-0000-0000-0000-000000000000");
   await expect(page.getByTestId("visit-message")).toContainText("modo offline");
 });
+
+test("neighborhoods also need the cloud", async ({ page }) => {
+  await seedProfile(page, "farmer");
+  await page.goto("/cidade");
+  await expect(page.getByTestId("city-status")).toHaveAttribute(
+    "data-state",
+    "ready",
+  );
+  await expect(page.getByTestId("hood-link")).toHaveCount(0);
+  await page.goto("/vizinhanca?codigo=ABC123ABC123");
+  await expect(page.getByRole("heading", { name: "Vizinhança" })).toBeVisible();
+  await expect(page.getByText("modo offline")).toBeVisible();
+});

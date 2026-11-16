@@ -228,3 +228,32 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
   Ao vivo, com duas contas: convite pelo link, visita, curtida e contagem de curtidas.
 
 - **Limites desta parte:** sem tempo real (Supabase Realtime) e sem presentes cosméticos. Vizinhanças, chat moderado, rankings mensais e desafios coletivos ficam para a parte 2 da Fase 5.
+
+## 028: Vizinhanças, chat moderado no banco, rankings justos e desafio coletivo (2026-11-16)
+
+- **Vizinhança:** grupo de até 30 pessoas (a trava acontece dentro do banco, com `for update`), e cada jogador participa de uma só. Entra-se pelo código ou link (`/vizinhanca?codigo=...`). Quando o último membro sai, seja pelo botão ou excluindo a conta, a vizinhança e o chat são apagados por um trigger. Os vizinhos veem a vitrine uns dos outros, que nunca tem R$ (decisão 027).
+- **Chat moderado de verdade:** a regra existe em TypeScript (`_shared/moderation.ts`, para avisar antes de enviar) e em SQL (`moderation_problem`, num trigger que **barra** a mensagem no banco). Ela bloqueia:
+  - palavrões e ofensas comuns;
+  - promoção de ativo, quando aparece um código da B3 (4 letras + 1 ou 2 números) junto de um verbo de ordem ("compre", "vende", "aplica", "bota"...). Falar do ativo sem mandar comprar é permitido ("meu MXRF11 pagou rendimento").
+
+  O teste confere que app e banco dão o mesmo resultado para todos os exemplos. Há também limite de envio (1 mensagem a cada 3 s, 200 por dia), denúncia por motivo e mensagem escondida com 3 denúncias; o autor não denuncia a si mesmo. O chat chega em tempo real (Supabase Realtime, que respeita o RLS).
+
+- **Rankings (PROMPT 7.2), entre vizinhos ou entre amigos, nunca globais (privacidade):**
+  - constância: meses seguidos aportando (`currentStreak`, que só zera depois que o mês acaba sem aporte);
+  - diversificação: número de setores;
+  - evolução do mês: XP ganho na temporada.
+
+  Não há ranking por patrimônio nem por rentabilidade. A temporada é o mês: o servidor guarda o XP do início do mês (`season_xp_start`). O job diário (`refresh-stats-daily`, 23:30 UTC) recalcula todo mundo, para quem não abriu o jogo também aparecer em dia.
+
+- **Desafio coletivo:** "Juntos, N aportes este mês" (N = 2 por membro, no mínimo 5). A função `neighborhood_challenges()` devolve só **contagens**, nunca valores. Cada mês cumprido vira um monumento (estátua da Cora) na praça da vizinhança, desenhada com o mesmo motor da cidade.
+- **Testado contra o banco real (`tests/rls/neighborhood.rls.test.ts`):**
+  - nome ofensivo, código errado e uma segunda vizinhança são recusados;
+  - promoção de ativo, mensagens rápidas demais e mensagens em nome de outra pessoa são barradas;
+  - um estranho não vê nada;
+  - 3 denúncias escondem a mensagem;
+  - o desafio conta aportes sem expor o valor de R$ 9.999,99;
+  - quem sai perde o acesso.
+
+  Ao vivo, com duas contas: chat em tempo real, aviso de promoção com o botão travado e ranking de constância correto.
+
+- **Observação de teste:** o Supabase limita os logins anônimos por hora (`over_request_rate_limit`). Muitos testes seguidos contra o banco podem falhar por isso, sem erro no código.

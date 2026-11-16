@@ -49,6 +49,10 @@ App (navegador) ──► asset_latest_prices (view) + positions/contributions (
 
 O código puro que o servidor também usa fica em `supabase/functions/_shared/` (espelho ativo → setor, progressão, cidade pública). `lib/` e `config/` reexportam de lá. A Edge Function `refresh-stats` recalcula o nível do jogador logado e grava `public_profiles`, a vitrine que os amigos leem (sem R$). Telas: `/amigos` (código, convite, lista) e `/visitar?id=` (cidade só para olhar, com curtida). Dados do app: `lib/social/repository.ts`.
 
+## Vizinhanças (Fase 5, parte 2)
+
+`/vizinhanca` reúne o desafio coletivo do mês (`neighborhood_challenges()`, só contagens), a praça comum (cidade só de leitura com um monumento por desafio cumprido), os rankings (`lib/social/rankings.ts`) e o chat em tempo real (`lib/social/neighborhood.ts`). A moderação existe em TypeScript (`_shared/moderation.ts`) e em SQL (trigger), e um teste confere que as duas concordam.
+
 ## Progressão (Fase 4)
 
 Nada de XP guardado: `lib/scoring/progress.ts` (função pura) recalcula tudo a partir das posições, aportes, proventos e histórico de preços do jogador. As regras ficam em `config/progression.ts`. A cidade mostra o selo de nível (`components/progress/LevelBadge.tsx`), o aviso de conquistas novas e os bônus de diversificação (`lib/scoring/bonus.ts`, enfeites calculados como as mudas). A tela `/progresso` explica cada ponto. As carreiras secundárias ficam em `profiles.secondary_careers`.

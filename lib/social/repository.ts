@@ -14,6 +14,10 @@ export interface PublicProfile {
   level: number;
   sectors: string[];
   longestStreak: number;
+  /** Meses seguidos aportando, até agora. */
+  currentStreak: number;
+  /** XP ganho na temporada (mês) atual. */
+  seasonXp: number;
   achievements: { id: AchievementId; unlockedOn: string }[];
   city: PlacedBuilding[];
   updatedAt: string;
@@ -36,6 +40,10 @@ type Row = {
   level: number;
   sectors: string[];
   longest_streak: number;
+  current_streak: number;
+  season: string | null;
+  season_xp_start: number;
+  xp: number;
   achievements: unknown;
   city: unknown;
   updated_at: string;
@@ -61,7 +69,7 @@ function toCity(raw: unknown, owner: string): PlacedBuilding[] {
   );
 }
 
-function fromRow(row: Row): PublicProfile {
+export function publicProfileFromRow(row: Row): PublicProfile {
   return {
     userId: row.user_id,
     username: row.username ?? "?",
@@ -70,6 +78,12 @@ function fromRow(row: Row): PublicProfile {
     level: row.level,
     sectors: row.sectors ?? [],
     longestStreak: row.longest_streak,
+    currentStreak: row.current_streak,
+    // Só vale se a vitrine já foi recalculada neste mês.
+    seasonXp:
+      row.season === new Date().toLocaleDateString("en-CA").slice(0, 7)
+        ? Math.max(0, row.xp - row.season_xp_start)
+        : 0,
     achievements: Array.isArray(row.achievements)
       ? (row.achievements as PublicProfile["achievements"])
       : [],
@@ -78,8 +92,9 @@ function fromRow(row: Row): PublicProfile {
   };
 }
 
-const COLUMNS =
-  "user_id, username, avatar, main_career_id, level, sectors, longest_streak, achievements, city, updated_at";
+export const PUBLIC_COLUMNS =
+  "user_id, username, avatar, main_career_id, level, xp, sectors, longest_streak, current_streak, season, season_xp_start, achievements, city, updated_at";
+const COLUMNS = PUBLIC_COLUMNS;
 
 export class SocialRepository {
   constructor(
@@ -138,7 +153,7 @@ export class SocialRepository {
       .in("user_id", ids)
       .order("username");
     if (error) throw error;
-    return { ids, profiles: (data ?? []).map(fromRow) };
+    return { ids, profiles: (data ?? []).map(publicProfileFromRow) };
   }
 
   async showcase(userId: string): Promise<PublicProfile | null> {
@@ -148,7 +163,12 @@ export class SocialRepository {
       .eq("user_id", userId)
       .maybeSingle();
     if (error) throw error;
-    return data ? fromRow(data) : null;
+    return data ? publicProfileFromRow(data) : null;
+  }
+
+  /** Minha própria vitrine (para eu aparecer nos rankings). */
+  async mine(): Promise<PublicProfile | null> {
+    return this.showcase(this.userId);
   }
 
   async removeFriend(friendId: string): Promise<void> {

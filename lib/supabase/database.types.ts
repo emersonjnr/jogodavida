@@ -278,6 +278,120 @@ export type Database = {
         };
         Relationships: [];
       };
+      message_reports: {
+        Row: {
+          created_at: string;
+          message_id: number;
+          reason: string;
+          reporter_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          message_id: number;
+          reason: string;
+          reporter_id: string;
+        };
+        Update: {
+          created_at?: string;
+          message_id?: number;
+          reason?: string;
+          reporter_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "message_reports_message_id_fkey";
+            columns: ["message_id"];
+            isOneToOne: false;
+            referencedRelation: "neighborhood_messages";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      neighborhood_members: {
+        Row: {
+          joined_at: string;
+          neighborhood_id: string;
+          user_id: string;
+        };
+        Insert: {
+          joined_at?: string;
+          neighborhood_id: string;
+          user_id: string;
+        };
+        Update: {
+          joined_at?: string;
+          neighborhood_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "neighborhood_members_neighborhood_id_fkey";
+            columns: ["neighborhood_id"];
+            isOneToOne: false;
+            referencedRelation: "neighborhoods";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      neighborhood_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          hidden: boolean;
+          id: number;
+          neighborhood_id: string;
+          user_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          hidden?: boolean;
+          id?: never;
+          neighborhood_id: string;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          hidden?: boolean;
+          id?: never;
+          neighborhood_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "neighborhood_messages_neighborhood_id_fkey";
+            columns: ["neighborhood_id"];
+            isOneToOne: false;
+            referencedRelation: "neighborhoods";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      neighborhoods: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invite_code: string;
+          name: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invite_code?: string;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invite_code?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
       positions: {
         Row: {
           average_price: number | null;
@@ -384,9 +498,12 @@ export type Database = {
           achievements: Json;
           avatar: Json;
           city: Json;
+          current_streak: number;
           level: number;
           longest_streak: number;
           main_career_id: string | null;
+          season: string | null;
+          season_xp_start: number;
           sectors: string[];
           updated_at: string;
           user_id: string;
@@ -397,9 +514,12 @@ export type Database = {
           achievements?: Json;
           avatar?: Json;
           city?: Json;
+          current_streak?: number;
           level?: number;
           longest_streak?: number;
           main_career_id?: string | null;
+          season?: string | null;
+          season_xp_start?: number;
           sectors?: string[];
           updated_at?: string;
           user_id: string;
@@ -410,9 +530,12 @@ export type Database = {
           achievements?: Json;
           avatar?: Json;
           city?: Json;
+          current_streak?: number;
           level?: number;
           longest_streak?: number;
           main_career_id?: string | null;
+          season?: string | null;
+          season_xp_start?: number;
           sectors?: string[];
           updated_at?: string;
           user_id?: string;
@@ -443,8 +566,24 @@ export type Database = {
     };
     Functions: {
       add_friend: { Args: { code: string }; Returns: string };
+      can_report: { Args: { message: number }; Returns: boolean };
+      create_neighborhood: { Args: { hood_name: string }; Returns: string };
       delete_my_account: { Args: never; Returns: undefined };
       is_my_friend: { Args: { other: string }; Returns: boolean };
+      is_my_neighbor: { Args: { other: string }; Returns: boolean };
+      join_neighborhood: { Args: { code: string }; Returns: string };
+      leave_neighborhood: { Args: never; Returns: undefined };
+      moderation_problem: { Args: { body: string }; Returns: string };
+      my_neighborhood: { Args: never; Returns: string };
+      neighborhood_challenges: {
+        Args: never;
+        Returns: {
+          contributions: number;
+          done: boolean;
+          goal: number;
+          month: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
