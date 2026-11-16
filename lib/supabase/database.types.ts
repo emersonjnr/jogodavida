@@ -93,12 +93,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      profiles: {
+        Row: {
+          avatar: Json;
+          created_at: string;
+          id: string;
+          level: number;
+          main_career_id: string | null;
+          onboarding_completed_at: string | null;
+          privacy_show_values: boolean;
+          terms_accepted_at: string | null;
+          updated_at: string;
+          username: string | null;
+          xp: number;
+        };
+        Insert: {
+          avatar?: Json;
+          created_at?: string;
+          id: string;
+          level?: number;
+          main_career_id?: string | null;
+          onboarding_completed_at?: string | null;
+          privacy_show_values?: boolean;
+          terms_accepted_at?: string | null;
+          updated_at?: string;
+          username?: string | null;
+          xp?: number;
+        };
+        Update: {
+          avatar?: Json;
+          created_at?: string;
+          id?: string;
+          level?: number;
+          main_career_id?: string | null;
+          onboarding_completed_at?: string | null;
+          privacy_show_values?: boolean;
+          terms_accepted_at?: string | null;
+          updated_at?: string;
+          username?: string | null;
+          xp?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      delete_my_account: { Args: never; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

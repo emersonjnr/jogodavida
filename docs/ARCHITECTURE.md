@@ -28,6 +28,11 @@ Jobs agendados (Supabase cron + Edge Functions)
 
 - **Fase 0 (fundação):** concluída. App Next.js com o disclaimer, i18n, ferramentas de qualidade, Supabase (projeto dev na nuvem) e CI.
 - **Fase 1 (cidade offline):** concluída. Rota `/cidade`.
+- **Fase 2 (contas, carreiras, onboarding):** concluída. Rotas `/comecar` (onboarding), `/conta` (conta, privacidade, LGPD), `/auth/callback` (volta do link do e-mail/Google) e `/termos`.
+
+## Sessão do jogo (Fase 2)
+
+`components/game/useGameSession.ts` conecta tudo de uma vez: escolhe nuvem ou navegador, garante um usuário (login anônimo) e carrega cidade (`CityRepository`) e perfil (`ProfileRepository`). A cidade manda para `/comecar` quem ainda não terminou o onboarding. O login acontece só no navegador (cliente do Supabase com PKCE), e a proteção dos dados vem do RLS.
 
 ## Cidade (Fase 1)
 

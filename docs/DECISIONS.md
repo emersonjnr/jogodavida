@@ -104,3 +104,24 @@ Cada decisão técnica importante: o quê, por quê e quais alternativas foram c
 
 - **Decisão:** `next.config.ts` aceita `NEXT_DIST_DIR`, e o Playwright usa `.next-e2e`.
 - **Por quê:** o Next 16 só permite um `next dev` por pasta de build. Assim os testes rodam mesmo com o `npm run dev` aberto.
+
+## 016: Perfil com permissões por coluna (2026-11-17)
+
+- **Decisão:** a tabela `profiles` é criada por gatilho para todo usuário (inclusive anônimo). O RLS deixa cada um ler e alterar só o próprio perfil. Além disso, com `grant update (colunas)`, o jogador **não consegue** alterar `level` e `xp`: só o servidor poderá mexer neles (Fase 4).
+- **Exclusão de conta (LGPD):** a função `delete_my_account()` (security definer) apaga o próprio usuário, e perfil e construções caem junto (`on delete cascade`). A exportação é um JSON baixado pelo navegador com perfil e cidade.
+- **Testado** em `tests/rls/profiles.rls.test.ts`, contra o banco real.
+
+## 017: Login sem senha, por link no e-mail (2026-11-17) ⚠️
+
+- **Decisão:** sem senha. O jogador recebe um **link** por e-mail. O anônimo "salva o progresso" ligando um e-mail à MESMA conta (`updateUser`), então a cidade não se perde. Quem já tem conta entra em outro aparelho com `signInWithOtp`.
+- **Limites do e-mail padrão do Supabase (plano gratuito):** ~2 e-mails por hora, enviados **só para e-mails da equipe do projeto** (o seu funciona), e sem personalizar o texto. Por isso o código de 8 dígitos e os modelos em português (`supabase/templates/`) ficam prontos, mas desligados.
+- **Para lançar:** configurar um SMTP próprio (ex.: Resend ou Brevo, que têm planos gratuitos, mas exigem um domínio). Depois, descomentar os modelos em `supabase/config.toml` e rodar `npx supabase config push`. **Decisão pendente do dono do projeto** (serviço externo).
+- **Google:** o código já está pronto (`linkIdentity` para anônimos, `signInWithOAuth` para os demais) e a ligação manual de contas está ligada. Falta criar as credenciais OAuth no Google Cloud, ativar o provedor no Supabase e definir `NEXT_PUBLIC_AUTH_GOOGLE=on`.
+- **Link no mesmo navegador:** o login usa PKCE, então o link precisa ser aberto no mesmo navegador em que foi pedido. O código de 8 dígitos (quando houver SMTP) resolve o caso de abrir em outro aparelho.
+
+## 018: Carreiras e paleta liberada (2026-11-17)
+
+- **Decisão:** `config/careers.ts` tem todas as carreiras do PROMPT. O **Poupador** é obrigatório (Cofre = reserva de emergência), e o jogador escolhe 1 carreira principal. A paleta mostra Poupador + carreira principal + enfeites. As carreiras sem arte aparecem como "em breve" e não podem ser escolhidas.
+- **Construções antigas:** construções de carreiras não liberadas continuam na cidade. Só não aparecem na paleta.
+- **Mentora:** "Cora, a coruja", com falas fixas (`config/mentor.ts`). Ela guia uma missão inicial (Cofre → construção da carreira) e dá dicas educativas sem recomendar ativos.
+- **Termos:** `/termos` é um RASCUNHO e precisa de revisão jurídica antes do lançamento.

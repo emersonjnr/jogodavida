@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -24,15 +26,20 @@ import {
   type ActionResult,
 } from "@/lib/city/actions";
 import { MAX_LEVEL, MIN_LEVEL } from "@/lib/city/levels";
-import type { CityRepository } from "@/lib/city/repository";
 import type { CityLayout, PlacedBuilding } from "@/lib/city/types";
 import { formatBRL, formatPct } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { newId } from "@/lib/id";
 import { holdingValue } from "@/lib/wealth/simulate";
 
+import { getCareer, unlockedBuildingSlugs } from "@/config/careers";
+import { currentQuest, nextTip } from "@/config/mentor";
+import type { MessageKey } from "@/locales/pt-BR";
+
+import { AvatarView } from "../game/AvatarView";
+import { MentorBubble, OwlIcon } from "../game/Mentor";
+import { useGameSession, type ReadySession } from "../game/useGameSession";
 import { BuildingIcon } from "./BuildingIcon";
-import { useCityRepository } from "./useCityRepository";
 import { useDemoMarket } from "./useDemoMarket";
 import { WealthHud } from "./WealthHud";
 
@@ -41,8 +48,17 @@ import { WealthHud } from "./WealthHud";
 // usando as funções puras de lib/city; o Phaser só desenha e avisa os toques.
 
 export function CityScreen() {
-  const state = useCityRepository();
-  if (state.status === "loading") {
+  const { session } = useGameSession();
+  const router = useRouter();
+  const needsOnboarding =
+    session.status === "ready" && !session.profile.onboardingCompletedAt;
+
+  // Quem ainda não fez o onboarding vai para /comecar.
+  useEffect(() => {
+    if (needsOnboarding) router.replace("/comecar");
+  }, [needsOnboarding, router]);
+
+  if (session.status === "loading" || needsOnboarding) {
     return (
       <div
         className="flex flex-1 items-center justify-center bg-sky-400 font-bold text-white"
@@ -53,13 +69,7 @@ export function CityScreen() {
       </div>
     );
   }
-  return (
-    <CityEditor
-      repo={state.repo}
-      initial={state.initial}
-      fellBack={state.fellBack}
-    />
-  );
+  return <CityEditor session={session} />;
 }
 
 function countLabel(count: number): string {
@@ -71,15 +81,12 @@ function countLabel(count: number): string {
 const BUTTON =
   "rounded-xl px-3 py-2 text-sm font-bold shadow-sm active:translate-y-px disabled:opacity-40";
 
-function CityEditor({
-  repo,
-  initial,
-  fellBack,
-}: {
-  repo: CityRepository;
-  initial: PlacedBuilding[];
-  fellBack: boolean;
-}) {
+function CityEditor({ session }: { session: ReadySession }) {
+  const { city: repo, initialBuildings: initial, fellBack, profile } = session;
+  const unlocked = unlockedBuildingSlugs(profile.mainCareer);
+  const career = getCareer(profile.mainCareer);
+  const [tip, setTip] = useState<MessageKey | null>(null);
+  const [questHidden, setQuestHidden] = useState(false);
   const [layout, setLayout] = useState<CityLayout>({
     size: CITY_SIZE,
     buildings: initial,
@@ -107,6 +114,24 @@ function CityEditor({
   const market = useDemoMarket(layout.buildings, onPulse);
 
   const selected = layout.buildings.find((b) => b.id === selectedId) ?? null;
+  const quest = currentQuest(
+    layout.buildings.map((b) => b.type),
+    career?.buildings ?? [],
+  );
+  const questText =
+    quest === "build_vault"
+      ? t("mentor.quest.build_vault")
+      : quest === "build_career" && career?.buildings[0]
+        ? t("mentor.quest.build_career", {
+            building: t(getBuildingType(career.buildings[0]).nameKey),
+            career: t(career.nameKey),
+          })
+        : null;
+  const mentorText = tip
+    ? t(tip)
+    : !questHidden && mode.kind === "view" && !selected
+      ? questText
+      : null;
 
   const persist = useCallback((op: () => Promise<void>) => {
     setPending((n) => n + 1);
@@ -260,21 +285,31 @@ function CityEditor({
         {/* Topo: cidade e estado de gravação à esquerda, patrimônio à direita */}
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col items-start gap-2">
-            <div
-              className="pointer-events-auto max-w-[46vw] rounded-2xl border-2 border-white/70 bg-white/90 px-3 py-1.5 text-xs text-gray-800 shadow-lg sm:max-w-none sm:text-sm"
-              data-testid="city-status"
-              data-state={gameReady ? "ready" : "loading"}
-            >
-              <span className="font-extrabold">{t("city.title")}</span>
-              {" · "}
-              <span data-testid="city-count">
-                {countLabel(layout.buildings.length)}
-              </span>
-              <div
-                className={`truncate text-[11px] ${saveError ? "text-red-600" : "text-gray-500"}`}
-                aria-live="polite"
+            <div className="flex flex-col items-start gap-2 sm:flex-row">
+              <Link
+                href="/conta"
+                aria-label={t("account.title")}
+                className="pointer-events-auto rounded-full border-2 border-white bg-sky-100 shadow-lg"
+                data-testid="account-link"
               >
-                {statusText}
+                <AvatarView avatar={profile.avatar} size={44} />
+              </Link>
+              <div
+                className="pointer-events-auto max-w-[42vw] rounded-2xl border-2 border-white/70 bg-white/90 px-3 py-1.5 text-xs text-gray-800 shadow-lg sm:max-w-none sm:text-sm"
+                data-testid="city-status"
+                data-state={gameReady ? "ready" : "loading"}
+              >
+                <span className="font-extrabold">{t("city.title")}</span>
+                {" · "}
+                <span data-testid="city-count">
+                  {countLabel(layout.buildings.length)}
+                </span>
+                <div
+                  className={`truncate text-[11px] ${saveError ? "text-red-600" : "text-gray-500"}`}
+                  aria-live="polite"
+                >
+                  {statusText}
+                </div>
               </div>
             </div>
             {message && (
@@ -289,67 +324,102 @@ function CityEditor({
           <WealthHud total={market.total} lastChange={market.lastChange} />
         </div>
 
-        {/* Base: paleta, dica do modo atual ou painel da construção selecionada */}
-        <div className="pointer-events-auto mx-auto w-full max-w-2xl rounded-3xl border-2 border-white/80 bg-white/95 p-3 text-gray-800 shadow-2xl">
-          {mode.kind !== "view" ? (
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                {mode.kind === "build" && <BuildingIcon slug={mode.type} />}
-                {mode.kind === "build"
-                  ? t("city.hint.build", {
-                      name: t(getBuildingType(mode.type).nameKey),
-                    })
-                  : t("city.hint.move")}
-              </span>
+        <div className="pointer-events-none mx-auto flex w-full max-w-2xl flex-col gap-2">
+          <div className="pointer-events-auto flex items-end gap-2">
+            {mentorText ? (
+              <div className="max-w-md flex-1">
+                <MentorBubble
+                  text={mentorText}
+                  onClose={() => {
+                    setTip(null);
+                    setQuestHidden(true);
+                  }}
+                  {...(tip
+                    ? {
+                        actionLabel: t("mentor.next"),
+                        onAction: () => setTip(nextTip(tip)),
+                      }
+                    : {})}
+                />
+              </div>
+            ) : (
               <button
                 type="button"
-                className={`${BUTTON} bg-gray-200`}
-                onClick={() => setMode({ kind: "view" })}
+                aria-label={t("mentor.open")}
+                title={t("mentor.open")}
+                onClick={() => setTip(nextTip(null))}
+                className="rounded-full bg-white/90 p-1 shadow-lg active:translate-y-px"
               >
-                {t("city.cancel")}
+                <OwlIcon size={44} />
               </button>
-            </div>
-          ) : selected ? (
-            <SelectedPanel
-              building={selected}
-              factor={market.factors.get(selected.id) ?? 1}
-              change={market.changes.get(selected.id) ?? 0}
-              confirmRemove={confirmRemove}
-              onLevel={changeLevel}
-              onMove={() => setMode({ kind: "move", id: selected.id })}
-              onRemove={remove}
-              onClose={() => {
-                setSelectedId(null);
-                setConfirmRemove(false);
-              }}
-            />
-          ) : (
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-extrabold tracking-wide text-gray-500 uppercase">
-                {t("city.palette")}
-              </span>
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {BUILDING_TYPES.map((type) => (
-                  <button
-                    key={type.slug}
-                    type="button"
-                    className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-gray-100 bg-gradient-to-b from-white to-gray-100 py-1.5 pr-3 pl-1.5 text-left shadow-sm hover:border-emerald-300 active:translate-y-px"
-                    onClick={() => setMode({ kind: "build", type: type.slug })}
-                  >
-                    <BuildingIcon slug={type.slug} />
-                    <span className="flex flex-col leading-tight">
-                      <span className="text-sm font-bold">
-                        {t(type.nameKey)}
-                      </span>
-                      <span className="text-[11px] text-gray-500">
-                        {t(type.careerKey)}
-                      </span>
-                    </span>
-                  </button>
-                ))}
+            )}
+          </div>
+          {/* Base: paleta, dica do modo atual ou painel da construção selecionada */}
+          <div className="pointer-events-auto mx-auto w-full max-w-2xl rounded-3xl border-2 border-white/80 bg-white/95 p-3 text-gray-800 shadow-2xl">
+            {mode.kind !== "view" ? (
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  {mode.kind === "build" && <BuildingIcon slug={mode.type} />}
+                  {mode.kind === "build"
+                    ? t("city.hint.build", {
+                        name: t(getBuildingType(mode.type).nameKey),
+                      })
+                    : t("city.hint.move")}
+                </span>
+                <button
+                  type="button"
+                  className={`${BUTTON} bg-gray-200`}
+                  onClick={() => setMode({ kind: "view" })}
+                >
+                  {t("city.cancel")}
+                </button>
               </div>
-            </div>
-          )}
+            ) : selected ? (
+              <SelectedPanel
+                building={selected}
+                factor={market.factors.get(selected.id) ?? 1}
+                change={market.changes.get(selected.id) ?? 0}
+                confirmRemove={confirmRemove}
+                onLevel={changeLevel}
+                onMove={() => setMode({ kind: "move", id: selected.id })}
+                onRemove={remove}
+                onClose={() => {
+                  setSelectedId(null);
+                  setConfirmRemove(false);
+                }}
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-extrabold tracking-wide text-gray-500 uppercase">
+                  {t("city.palette")}
+                </span>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {BUILDING_TYPES.filter((type) =>
+                    unlocked.includes(type.slug),
+                  ).map((type) => (
+                    <button
+                      key={type.slug}
+                      type="button"
+                      className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-gray-100 bg-gradient-to-b from-white to-gray-100 py-1.5 pr-3 pl-1.5 text-left shadow-sm hover:border-emerald-300 active:translate-y-px"
+                      onClick={() =>
+                        setMode({ kind: "build", type: type.slug })
+                      }
+                    >
+                      <BuildingIcon slug={type.slug} />
+                      <span className="flex flex-col leading-tight">
+                        <span className="text-sm font-bold">
+                          {t(type.nameKey)}
+                        </span>
+                        <span className="text-[11px] text-gray-500">
+                          {t(type.careerKey)}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

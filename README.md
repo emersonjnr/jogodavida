@@ -62,7 +62,9 @@ A cada `git commit`, o **Husky** roda o lint e o formatador só nos arquivos alt
 ## O que já dá para fazer
 
 - `http://localhost:3000/cidade`: a cidade isométrica. Escolha uma construção na paleta e toque no chão. Arraste para mover o mapa e use a pinça ou a roda do mouse para dar zoom. Toque num prédio para subir ou baixar o nível (modo teste), mover ou remover.
-- Com o `.env.local` preenchido, a cidade é salva no Supabase (login anônimo). Sem ele, fica salva no navegador.
+- `http://localhost:3000/comecar`: onboarding (termos → avatar e nome → carreira → mentora Cora).
+- `http://localhost:3000/conta`: salvar o progresso com e-mail, entrar em outro aparelho, privacidade, baixar ou excluir os dados.
+- Com o `.env.local` preenchido, tudo é salvo no Supabase (login anônimo, que pode virar conta com e-mail). Sem ele, fica salvo no navegador.
 
 ## Estrutura
 

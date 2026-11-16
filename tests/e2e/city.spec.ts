@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+import { seedProfile } from "./helpers";
+
 // Fluxo da Fase 1 no modo offline (localStorage), sem depender do Supabase:
 // construir uma casa, subir de nível e conferir que continua lá após recarregar.
 
 test("build a house, level it up and keep it after reload", async ({
   page,
 }) => {
+  await seedProfile(page, "builder");
   await page.goto("/cidade");
   await expect(page.getByTestId("city-status")).toHaveAttribute(
     "data-state",
