@@ -51,7 +51,7 @@ export function WealthHud({
   const up = lastChange >= 0;
 
   return (
-    <div className="pointer-events-auto relative flex flex-col items-end">
+    <div className="pointer-events-auto relative flex shrink-0 flex-col items-end">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -77,7 +77,7 @@ export function WealthHud({
           </span>
         </span>
       </button>
-      <div className="mt-1 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shadow sm:text-[11px]">
+      <div className="mt-1 flex max-w-[48vw] flex-wrap items-center justify-end gap-1 rounded-2xl bg-white/90 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shadow sm:max-w-none sm:rounded-full sm:text-[11px]">
         <span className={up ? "text-green-700" : "text-red-600"}>
           {up ? "▲" : "▼"}{" "}
           {t("wealth.lastTick", { change: formatPct(lastChange) })}

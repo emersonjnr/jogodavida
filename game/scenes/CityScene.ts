@@ -20,10 +20,12 @@ import { drawBuilding, type ArtResult } from "../art/buildings";
 import {
   createEnvironment,
   WATER_COLOR,
+  WILD_MARGIN,
   type Environment,
 } from "../art/environment";
 import { IsoPen } from "../art/pen";
-import { screenToWorld, zoomAround } from "../camera";
+import { clampZoom, screenToWorld, zoomAround } from "../camera";
+import { Critters } from "../systems/critters";
 import type { CityGameCallbacks, CityPulse, CityView } from "../types";
 
 // Cena principal. Cada construção tem o próprio Graphics (desenho), ordenado
@@ -58,6 +60,9 @@ export class CityScene extends Phaser.Scene {
   private hoverTile: Point | null = null;
   private sprites = new Map<string, Sprite>();
   private env!: Environment;
+  private critters!: Critters;
+  /** A câmera já enquadrou as construções (só na primeira vez). */
+  private framed = false;
   private gridGfx!: Phaser.GameObjects.Graphics;
   private selectionGfx!: Phaser.GameObjects.Graphics;
   private footprintGfx!: Phaser.GameObjects.Graphics;
@@ -108,6 +113,7 @@ export class CityScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(WATER_COLOR);
     this.env = createEnvironment(this, CITY_SIZE);
+    this.critters = new Critters(this, this.env.pond);
     this.gridGfx = this.drawGrid();
     this.selectionGfx = this.add.graphics().setDepth(0.8);
     this.footprintGfx = this.add.graphics().setDepth(0.9);
@@ -120,10 +126,10 @@ export class CityScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    // Câmera: começa no centro do mapa.
+    // Câmera: começa no centro do mapa; frameBuildings() aproxima depois.
     const cam = this.cameras.main;
     const center = gridToScreen(CITY_SIZE / 2 + 0.5, CITY_SIZE / 2 + 0.5);
-    cam.setZoom(1);
+    cam.setZoom(1.4);
     cam.centerOn(center.x, center.y);
 
     this.input.addPointer(1); // segundo dedo, para o gesto de pinça
@@ -153,6 +159,7 @@ export class CityScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     this.env.update(delta);
+    this.critters.update(delta);
   }
 
   // ---------- desenho ----------
@@ -243,6 +250,41 @@ export class CityScene extends Phaser.Scene {
       this.selectionGfx.strokePoints(toVec(corners), true);
     }
     this.drawGhost();
+    this.critters.sync(layout);
+    if (!this.framed) this.frameBuildings();
+  }
+
+  /**
+   * Primeira vez: aproxima a câmera das construções (como nos jogos de
+   * fazenda), em vez de mostrar a ilha inteira com tudo pequenininho.
+   */
+  private frameBuildings(): void {
+    if (!this.view) return;
+    this.framed = true;
+    const cam = this.cameras.main;
+    const points = this.view.layout.buildings.flatMap((b) => {
+      const fp = footprintOf(b.type);
+      return [gridToScreen(b.x, b.y), gridToScreen(b.x + fp.w, b.y + fp.h)];
+    });
+    if (points.length === 0) {
+      const c = gridToScreen(CITY_SIZE / 2, CITY_SIZE / 2);
+      cam.setZoom(clampZoom(1.6)).centerOn(c.x, c.y);
+      return;
+    }
+    const xs = points.map((q) => q.x);
+    const ys = points.map((q) => q.y);
+    const minX = Math.min(...xs) - 60;
+    const maxX = Math.max(...xs) + 60;
+    const minY = Math.min(...ys) - 110;
+    const maxY = Math.max(...ys) + 40;
+    // deixa espaço para os painéis do topo e de baixo
+    const zoom = Math.min(
+      cam.width / (maxX - minX),
+      (cam.height * 0.62) / (maxY - minY),
+    );
+    cam.setZoom(Math.min(1.9, Math.max(1, zoom)));
+    cam.centerOn((minX + maxX) / 2, (minY + maxY) / 2 + 20 / cam.zoom);
+    this.clampCamera();
   }
 
   /** Construção nova "brota" do chão. */
@@ -367,8 +409,9 @@ export class CityScene extends Phaser.Scene {
   private clampCamera(): void {
     const cam = this.cameras.main;
     const center = gridToScreen(CITY_SIZE / 2, CITY_SIZE / 2);
-    const halfW = (CITY_SIZE * TILE_WIDTH) / 2 + 150;
-    const halfH = (CITY_SIZE * TILE_HEIGHT) / 2 + 150;
+    const span = CITY_SIZE + WILD_MARGIN * 2;
+    const halfW = (span * TILE_WIDTH) / 2 + 100;
+    const halfH = (span * TILE_HEIGHT) / 2 + 100;
     const midX = Phaser.Math.Clamp(
       cam.scrollX + cam.width / 2,
       center.x - halfW,

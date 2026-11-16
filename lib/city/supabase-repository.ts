@@ -28,6 +28,9 @@ function fromRow(row: Row): PlacedBuilding {
   };
 }
 
+/** Login anônimo em andamento, por cliente (ver ensureSession). */
+const signingIn = new WeakMap<object, Promise<void>>();
+
 export class SupabaseCityRepository implements CityRepository {
   readonly kind = "cloud";
 
@@ -39,10 +42,21 @@ export class SupabaseCityRepository implements CityRepository {
    * Fase 2 poderá ser convertido em conta com e-mail/Google sem perder a cidade.
    */
   async ensureSession(): Promise<void> {
-    const { data } = await this.supabase.auth.getSession();
-    if (data.session) return;
-    const { error } = await this.supabase.auth.signInAnonymously();
-    if (error) throw error;
+    // Duas chamadas ao mesmo tempo (ex.: o React em modo de desenvolvimento
+    // monta a tela duas vezes) criariam DOIS usuários anônimos, e o perfil
+    // poderia ficar ligado a um e a sessão salva a outro. Por isso, quem
+    // chegar enquanto um login está em andamento espera esse mesmo login.
+    let pending = signingIn.get(this.supabase);
+    if (!pending) {
+      pending = (async () => {
+        const { data } = await this.supabase.auth.getSession();
+        if (data.session) return;
+        const { error } = await this.supabase.auth.signInAnonymously();
+        if (error) throw error;
+      })().finally(() => signingIn.delete(this.supabase));
+      signingIn.set(this.supabase, pending);
+    }
+    await pending;
   }
 
   async list(): Promise<PlacedBuilding[]> {
