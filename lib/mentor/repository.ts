@@ -114,7 +114,7 @@ export class MentorRepository {
       .from("mentor_messages")
       .select("id, role, content, created_at")
       .eq("mode", "chat")
-      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(limit);
     if (error) throw error;
     return (data ?? [])

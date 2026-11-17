@@ -29,7 +29,9 @@ import {
   MAX_QUESTION_LENGTH,
   MENTOR_SYSTEM_PROMPT,
   redact,
+  mentionsTicker,
   SAFE_FALLBACK,
+  SAFE_FALLBACK_ASSET,
   sanitizeEvent,
   type MentorContext,
   type SectorSummary,
@@ -176,11 +178,19 @@ async function log(
     model?: string | null;
   }[],
 ) {
-  const { error } = await admin
-    .from("mentor_messages")
-    .insert(
-      rows.map((r) => ({ ...r, content: redact(r.content).slice(0, 4000) })),
-    );
+  const { error } = await admin.from("mentor_messages").insert(
+    // todas as linhas com as MESMAS colunas: num insert em lote, coluna
+    // faltando vira null (e flagged/cached não aceitam null)
+    rows.map((r) => ({
+      user_id: r.user_id,
+      role: r.role,
+      mode: r.mode,
+      content: redact(r.content).slice(0, 4000),
+      flagged: r.flagged ?? false,
+      cached: r.cached ?? false,
+      model: r.model ?? null,
+    })),
+  );
   if (error) console.error("mentor: log failed", error);
 }
 
@@ -233,10 +243,15 @@ async function askGroq(messages: ChatTurn[]): Promise<AiResult> {
 }
 
 /** Confere a resposta: se quebrar uma regra, troca pela resposta segura. */
-function guard(text: string): { text: string; flagged: boolean } {
-  return checkAnswer(text).ok
-    ? { text, flagged: false }
-    : { text: SAFE_FALLBACK, flagged: true };
+function guard(
+  text: string,
+  question = "",
+): { text: string; flagged: boolean } {
+  if (checkAnswer(text).ok) return { text, flagged: false };
+  return {
+    text: mentionsTicker(question) ? SAFE_FALLBACK_ASSET : SAFE_FALLBACK,
+    flagged: true,
+  };
 }
 
 // ---------------------------------------------------------------- chat
@@ -266,7 +281,7 @@ async function chat(
     .eq("user_id", userId)
     .eq("mode", "chat")
     .gte("created_at", new Date(Date.now() - 6 * 3_600_000).toISOString())
-    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(HISTORY_TURNS);
   const history: ChatTurn[] = (recent ?? [])
     .reverse()
@@ -280,7 +295,7 @@ async function chat(
     { role: "user", content: question },
   ]);
   if (!ai.ok) return json({ error: ai.error }, 503);
-  const answer = guard(ai.text);
+  const answer = guard(ai.text, question);
   await log(admin, [
     { user_id: userId, role: "user", mode: "chat", content: question },
     {

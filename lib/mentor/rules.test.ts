@@ -160,3 +160,15 @@ describe("mentor guardrails", () => {
     expect(Object.keys(SECTOR_LABELS)).toContain(a!.sector);
   });
 });
+
+describe("safe answers", () => {
+  it("the asset fallback passes its own check and teaches what to evaluate", async () => {
+    const { SAFE_FALLBACK, SAFE_FALLBACK_ASSET, mentionsTicker } =
+      await import("./rules");
+    expect(checkAnswer(SAFE_FALLBACK)).toEqual({ ok: true });
+    expect(checkAnswer(SAFE_FALLBACK_ASSET)).toEqual({ ok: true });
+    expect(SAFE_FALLBACK_ASSET).toContain("profissional certificado");
+    expect(mentionsTicker("Devo comprar PETR4?")).toBe(true);
+    expect(mentionsTicker("O que é liquidez?")).toBe(false);
+  });
+});

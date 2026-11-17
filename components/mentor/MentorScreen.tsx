@@ -17,6 +17,7 @@ import { localToday } from "@/lib/scoring/session";
 
 import { OwlIcon } from "../game/Mentor";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
+import { RichText } from "./RichText";
 import { mentorErrorText } from "./texts";
 
 // Tela da mentora Cora (Fase 6): conversa com IA e trilha de lições + quiz.
@@ -26,6 +27,8 @@ export function MentorScreen() {
   const { session, addLesson } = useGameSession();
   const params = useSearchParams();
   const slug = params.get("aula");
+  const startTab: Tab | null =
+    params.get("aba") === "licoes" ? "lessons" : null;
   if (session.status === "loading") {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
@@ -43,7 +46,7 @@ export function MentorScreen() {
           onPassed={addLesson}
         />
       ) : (
-        <Home session={session} />
+        <Home session={session} startTab={startTab} />
       )}
     </div>
   );
@@ -54,10 +57,10 @@ function Header({ title, back }: { title: string; back: "city" | "mentor" }) {
     <header className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2">
         <OwlIcon size={44} />
-        <h1 className="text-2xl font-extrabold">{title}</h1>
+        <h1 className="text-xl font-extrabold sm:text-2xl">{title}</h1>
       </div>
       <Link
-        href={back === "city" ? "/cidade" : "/mentor"}
+        href={back === "city" ? "/cidade" : "/mentor?aba=licoes"}
         className="text-sm font-bold text-emerald-700 underline"
       >
         {back === "city" ? t("account.backToCity") : t("mentor.lesson.back")}
@@ -68,8 +71,16 @@ function Header({ title, back }: { title: string; back: "city" | "mentor" }) {
 
 type Tab = "chat" | "lessons";
 
-function Home({ session }: { session: ReadySession }) {
-  const [tab, setTab] = useState<Tab>(session.mentor ? "chat" : "lessons");
+function Home({
+  session,
+  startTab,
+}: {
+  session: ReadySession;
+  startTab: Tab | null;
+}) {
+  const [tab, setTab] = useState<Tab>(
+    startTab ?? (session.mentor ? "chat" : "lessons"),
+  );
   return (
     <>
       <Header title={t("mentor.page.title")} back="city" />
@@ -208,7 +219,7 @@ function Chat({ mentor }: { mentor: MentorRepository }) {
           <div
             key={b.key}
             data-testid={b.role === "assistant" ? "mentor-answer" : undefined}
-            className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line ${
+            className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
               b.role === "user"
                 ? "self-end rounded-br-sm bg-emerald-600 text-white"
                 : b.role === "error"
@@ -216,7 +227,7 @@ function Chat({ mentor }: { mentor: MentorRepository }) {
                   : "self-start rounded-bl-sm border border-amber-200 bg-amber-50 text-gray-800"
             }`}
           >
-            {b.text}
+            {b.role === "assistant" ? <RichText text={b.text} /> : b.text}
           </div>
         ))}
         {sending && (
@@ -383,13 +394,15 @@ function LessonView({
         {lesson.quiz.map((q, qi) => {
           const right = result?.answers[qi];
           return (
-            <fieldset
+            <div
               key={q.question}
+              role="radiogroup"
+              aria-labelledby={`q${qi}-title`}
               className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm"
             >
-              <legend className="mb-1 px-1 text-sm font-bold">
+              <p id={`q${qi}-title`} className="mb-1 px-1 text-sm font-bold">
                 {qi + 1}. {q.question}
-              </legend>
+              </p>
               {q.options.map((option, oi) => {
                 const chosen = answers[qi] === oi;
                 const style =
@@ -423,7 +436,7 @@ function LessonView({
               {result !== null && (
                 <p className="text-xs text-gray-700">💡 {q.why}</p>
               )}
-            </fieldset>
+            </div>
           );
         })}
 
@@ -475,7 +488,7 @@ function LessonView({
                 </button>
               )}
               <Link
-                href="/mentor"
+                href="/mentor?aba=licoes"
                 className="rounded-lg bg-amber-400 px-3 py-1 text-xs font-bold shadow-sm"
               >
                 {t("mentor.lesson.back")}

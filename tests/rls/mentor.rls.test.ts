@@ -109,6 +109,32 @@ describe.skipIf(!url || !key)("RLS: mentor", () => {
       );
       expect([s3, code3]).toEqual([400, "offensive"]);
 
+      // explicação do diário: responde (IA ou cache) e fica no log do jogador
+      const explained = await a.c.functions.invoke("mentor", {
+        body: {
+          mode: "explain",
+          event: {
+            kind: "up",
+            sector: "farmer",
+            building: "garden",
+            change: 0.02,
+          },
+        },
+      });
+      if (explained.error) {
+        // sem IA disponível (limite do plano grátis): só não pode ser erro nosso
+        expect((await status(explained.error))[0]).toBe(503);
+      } else {
+        expect(typeof explained.data.answer).toBe("string");
+        const log = await a.c
+          .from("mentor_messages")
+          .select("role, mode, content");
+        expect(log.data?.map((m) => m.role).sort()).toEqual([
+          "assistant",
+          "user",
+        ]);
+      }
+
       // a vitrine passa a contar a lição (ranking de conhecimento)
       await a.c.functions.invoke("refresh-stats", { body: {} });
       const showcase = await a.c

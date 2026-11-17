@@ -15,6 +15,7 @@ import { MentorError } from "@/lib/mentor/repository";
 
 import { BuildingIcon } from "../city/BuildingIcon";
 import { OwlIcon } from "../game/Mentor";
+import { RichText } from "../mentor/RichText";
 import { mentorErrorText } from "../mentor/texts";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
 import { achievementName } from "../progress/texts";
@@ -168,7 +169,13 @@ function Explain({
     >
       <OwlIcon size={32} />
       <div className="flex flex-col gap-1">
-        <p className="whitespace-pre-line">{state.text}</p>
+        <div>
+          {state.status === "done" ? (
+            <RichText text={state.text} />
+          ) : (
+            state.text
+          )}
+        </div>
         {state.status === "done" && (
           <p className="text-xs text-gray-500">{t("mentor.ai.disclaimer")}</p>
         )}
