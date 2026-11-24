@@ -41,11 +41,17 @@ export function WealthHud({
   total,
   lastChange,
   real = false,
+  changeText,
+  info,
 }: {
   total: number;
   lastChange: number;
   /** true = carteira real declarada; false = simulação. */
   real?: boolean;
+  /** Texto da variação (padrão: "no último pregão"). */
+  changeText?: string;
+  /** Explicação ao tocar no contador (padrão: a da simulação ou da carteira real). */
+  info?: string;
 }) {
   const [open, setOpen] = useState(false);
   const up = lastChange >= 0;
@@ -80,7 +86,8 @@ export function WealthHud({
       <div className="mt-1 flex max-w-[48vw] flex-wrap items-center justify-end gap-1 rounded-2xl bg-white/90 px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shadow sm:max-w-none sm:rounded-full sm:text-[11px]">
         <span className={up ? "text-green-700" : "text-red-600"}>
           {up ? "▲" : "▼"}{" "}
-          {t("wealth.lastTick", { change: formatPct(lastChange) })}
+          {changeText ??
+            t("wealth.lastTick", { change: formatPct(lastChange) })}
         </span>
         <span
           className={`rounded px-1 ${real ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}
@@ -93,7 +100,7 @@ export function WealthHud({
           role="dialog"
           className="absolute top-full right-0 z-10 mt-10 w-72 rounded-2xl bg-white p-3 text-sm text-gray-700 shadow-xl"
         >
-          <p>{real ? t("wealth.realInfo") : t("wealth.info.body")}</p>
+          <p>{info ?? (real ? t("wealth.realInfo") : t("wealth.info.body"))}</p>
           <p className="mt-2 text-xs text-gray-500">{t("disclaimer.text")}</p>
         </div>
       )}

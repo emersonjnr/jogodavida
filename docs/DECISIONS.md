@@ -289,3 +289,12 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
   - o slug da construção ("farm") vazava em inglês.
 
   Quando a pergunta cita um código da B3 e a IA o repete, a resposta segura passa a ensinar o que avaliar (objetivo, prazo, reserva, concentração, risco) e a indicar um profissional certificado.
+
+## 030: Cidade de exemplo sem login, com uma personagem fictícia (2026-11-24)
+
+- **Problema:** quem chega por um link (ex.: LinkedIn) só via o jogo depois de criar conta e cadastrar investimentos. Mostrar a carteira de alguém real exporia valores.
+- **Decisão:** `/demo` conta a história da **Ana**, personagem fictícia que investe R$ 400 por mês durante 24 meses. A cidade é tocada mês a mês como uma linha do tempo, com reprodução, avanço e barra. A Cora explica 11 momentos: reserva, mudas, primeira casa, colheita, ETF, diversificação, queda do mercado (tempo fechado com chuva), recuperação e o resumo final.
+  - Tudo é calculado no navegador por `lib/demo/story.ts`, uma função pura e determinística que reaproveita as regras reais (nível por valor, mudas, bônus de diversificação, progressão). **Não usa Supabase**: não cria usuário anônimo nem gasta o limite de cadastros.
+  - **Nenhum ativo real nem código da B3**: os nomes são genéricos ("Fundo imobiliário (exemplo)"), para não parecer recomendação. O contador de patrimônio mostra "simulação", e a tela marca "personagem fictícia".
+  - O texto da recuperação diz que, na vida real, não há garantia de recuperação nem de prazo.
+- **Página inicial nova:** explica a ideia, leva à demonstração e mostra o que vira o quê e o que o jogo nunca faz. Os prints em `public/landing/` e a imagem de compartilhamento `app/opengraph-image.jpg` (1200×630) são gerados da própria `/demo` (`?mes=N&auto=0`, e `&ui=0` para a cidade sem painéis).

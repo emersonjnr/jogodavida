@@ -13,9 +13,22 @@ const nunito = Nunito({
   subsets: ["latin"],
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
+
+// A imagem de compartilhamento (LinkedIn, WhatsApp...) vem de app/opengraph-image.jpg.
+// Na Vercel o endereço é descoberto sozinho; em outro lugar, use NEXT_PUBLIC_SITE_URL.
 export const metadata: Metadata = {
+  ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
   title: GAME_NAME,
-  description: t("home.tagline"),
+  description: t("home.hero.sub"),
+  openGraph: {
+    title: `${GAME_NAME}: ${t("home.hero.title")}`,
+    description: t("home.hero.sub"),
+    locale: "pt_BR",
+    type: "website",
+    siteName: GAME_NAME,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

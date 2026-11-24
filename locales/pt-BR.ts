@@ -6,8 +6,7 @@ export const ptBR = {
     "Este jogo é educativo e não constitui recomendação de investimento. Rentabilidade passada não garante rentabilidade futura. Investimentos envolvem risco de perda.",
   "home.tagline":
     "Sua cidade cresce junto com os investimentos que você faz de verdade, na sua própria corretora.",
-  "home.comingSoon": "Em construção: fase 2 (contas, carreiras e mentora).",
-  "home.openCity": "Abrir minha cidade",
+  "home.openCity": "Já tenho uma cidade",
   "import.title": "Importar extrato",
   "import.hint":
     "Envie a planilha de POSIÇÃO da B3 (Área do Investidor → Extratos → Posição → baixar em Excel) ou o CSV da sua corretora. O arquivo é lido aqui no seu navegador e não é enviado para lugar nenhum.",
@@ -637,7 +636,101 @@ export const ptBR = {
   "wealth.lastTick": "{change} no último pregão",
   "wealth.info.button": "O que é este valor?",
   "wealth.info.body":
-    "Simulação com valores fictícios, para mostrar como a cidade vai reagir ao mercado. Cada 5 segundos equivalem a um pregão. Na Fase 3, este contador mostrará o valor dos SEUS investimentos, com cotações reais da B3 atualizadas todo dia.",
+    "Simulação com valores fictícios, para mostrar como a cidade vai reagir ao mercado. Cada 5 segundos equivalem a um pregão. Cadastre seus investimentos na Carteira para ver o valor real, com cotações da B3.",
+  "home.hero.title": "Seus investimentos de verdade viram uma cidade",
+  "home.hero.sub":
+    "Você conta o que já tem na sua corretora e cada investimento vira uma construção, que cresce, sente as quedas do mercado e dá colheitas. É um jeito de aprender como o dinheiro funciona sem ninguém tentando te vender nada.",
+  "home.cta.demo": "Ver a cidade de exemplo",
+  "home.cta.demoHint": "Sem cadastro. Leva 1 minuto e usa dados fictícios.",
+  "home.cta.start": "Criar minha cidade",
+  "home.steps.title": "Como funciona",
+  "home.step1.title": "Você conta o que já investe",
+  "home.step1.body":
+    "Digite seus investimentos ou importe a planilha de posição da B3. O jogo não pede senha de banco nem de corretora e nunca movimenta dinheiro.",
+  "home.step2.title": "Cada investimento vira uma construção",
+  "home.step2.body":
+    "O tamanho vem do valor investido. Quando o mercado sobe ou cai, a cidade mostra. Rendimentos viram colheita, e cada mês com aporte planta uma muda.",
+  "home.step3.title": "Você aprende no caminho",
+  "home.step3.body":
+    "A Cora, mentora com IA, explica o que aconteceu na sua cidade, e as lições curtas valem XP. Ela nunca diz o que comprar ou vender.",
+  "home.map.title": "O que vira o quê",
+  "home.map.vault": "Renda fixa e reserva de emergência",
+  "home.map.house": "Fundos imobiliários",
+  "home.map.garden": "Agronegócio (fundos e ações do setor)",
+  "home.map.grove": "ETFs (fundos de índice)",
+  "home.map.stall": "Ações de consumo e varejo",
+  "home.map.office": "Outras ações, BDRs e infraestrutura",
+  "home.rules.title": "O que o jogo nunca faz",
+  "home.rules.1": "Recomendar ativos ou dizer quando comprar e vender.",
+  "home.rules.2": "Movimentar dinheiro ou pedir acesso à sua corretora.",
+  "home.rules.3":
+    "Mostrar seus valores em R$ para outras pessoas: amigos veem só a cidade.",
+  "home.shot.city": "A cidade da Ana depois de dois anos de aportes",
+  "home.shot.diversify": "Investir em vários setores dá bônus na cidade",
+  "home.shot.storm": "Uma queda do mercado vira tempo fechado na cidade",
+  "home.shot.mentor": "A Cora explica cada momento da história",
+  "home.final.title": "Quer ver como fica a sua?",
+
+  "demo.page.title": "Cidade de exemplo",
+  "demo.persona": "Ana, 29 anos",
+  "demo.fictional": "personagem fictícia",
+  "demo.monthly": "Investe {amount} por mês",
+  "demo.month": "Mês {month} de {total}",
+  "demo.play": "Reproduzir",
+  "demo.pause": "Pausar",
+  "demo.restart": "Ver de novo",
+  "demo.prev": "Mês anterior",
+  "demo.next": "Próximo mês",
+  "demo.slider": "Linha do tempo da história",
+  "demo.hud.change": "{change} no mês",
+  "demo.hud.info":
+    "Valores fictícios da história da Ana. Na sua cidade, este contador mostra o valor dos seus investimentos, com cotações reais da B3.",
+  "demo.stats.invested": "Aportado: {amount}",
+  "demo.stats.level": "Cidade nível {level}",
+  "demo.weather.storm": "Tempo fechado: o mercado caiu",
+  "demo.cta.start": "Criar minha cidade",
+  "demo.cta.home": "Início",
+  "demo.legend.open": "O que é cada construção?",
+  "demo.legend.close": "Fechar legenda",
+  "demo.asset.reserve": "Reserva de emergência (renda fixa)",
+  "demo.asset.fii": "Fundo imobiliário (exemplo)",
+  "demo.asset.etf": "Fundo de índice (exemplo)",
+  "demo.asset.retail": "Ação de varejo (exemplo)",
+  "demo.asset.agro": "Fundo do agronegócio (exemplo)",
+  "demo.asset.energy": "Ação de energia (exemplo)",
+  "demo.beat.1.title": "Tudo começa pela reserva",
+  "demo.beat.1.body":
+    "Antes de pensar em bolsa, a Ana guardou dinheiro numa aplicação de renda fixa que dá para resgatar rápido. Na cidade, isso vira o Cofre. É a reserva de emergência: dinheiro para imprevistos.",
+  "demo.beat.3.title": "Cada mês planta uma muda",
+  "demo.beat.3.body":
+    "Repare na borda do mapa: cada mês em que a Ana investiu plantou uma muda, não importa o valor. O jogo premia a constância, não o tamanho do aporte.",
+  "demo.beat.6.title": "Reserva montada",
+  "demo.beat.6.body":
+    "Com alguns meses de gastos guardados, a Ana se sentiu segura para começar a investir também em renda variável. O Cofre continua lá, crescendo devagar e sempre disponível.",
+  "demo.beat.7.title": "A primeira casa",
+  "demo.beat.7.body":
+    "Fundos imobiliários viram Casas. A construção cresce conforme o valor investido, não pela quantidade de cotas, para que ninguém seja premiado só por comprar cotas baratas.",
+  "demo.beat.9.title": "A primeira colheita",
+  "demo.beat.9.body":
+    "Fundos imobiliários costumam distribuir rendimentos. Quando a Ana registra um rendimento, ele sobe da construção como uma colheita. Rendimento passado não garante rendimento futuro.",
+  "demo.beat.10.title": "Um bosque inteiro",
+  "demo.beat.10.body":
+    "Um ETF segue um índice com várias empresas de uma vez e vira um Bosque. É uma forma de diversificar mesmo com pouco dinheiro.",
+  "demo.beat.13.title": "Diversificar dá praça",
+  "demo.beat.13.body":
+    "Com investimentos em vários setores, a cidade ganha bônus de diversificação, como a praça. Colocar tudo num lugar só deixa a cidade mais exposta a um único problema.",
+  "demo.beat.15.title": "Tempo fechado",
+  "demo.beat.15.body":
+    "O mercado caiu forte e as construções de renda variável perderam valor. Quedas fazem parte da renda variável. Como a reserva estava separada, a Ana não precisou vender nada na baixa para cobrir um imprevisto.",
+  "demo.beat.17.title": "O sol voltou",
+  "demo.beat.17.body":
+    "Nesta história, os preços se recuperaram nos meses seguintes. Na vida real não existe garantia de recuperação nem de prazo: por isso o jogo mostra a queda sem drama e sem promessa.",
+  "demo.beat.19.title": "Mais setores na cidade",
+  "demo.beat.19.body":
+    "A Ana passou a dividir os aportes entre mais setores: um fundo do agronegócio virou Fazenda e uma ação de energia virou Prédio comercial.",
+  "demo.beat.24.title": "Dois anos depois",
+  "demo.beat.24.body":
+    "A Ana aportou {invested} e a cidade dela vale {total}. Mais importante: ela entende o que cada construção representa e por que a cidade mudou. A história é fictícia e serve só para mostrar como o jogo funciona.",
 } as const;
 
 export type MessageKey = keyof typeof ptBR;

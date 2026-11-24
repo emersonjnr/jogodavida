@@ -55,6 +55,10 @@ O código puro que o servidor também usa fica em `supabase/functions/_shared/` 
 
 `/vizinhanca` reúne o desafio coletivo do mês (`neighborhood_challenges()`, só contagens), a praça comum (cidade só de leitura com um monumento por desafio cumprido), os rankings (`lib/social/rankings.ts`) e o chat em tempo real (`lib/social/neighborhood.ts`). A moderação existe em TypeScript (`_shared/moderation.ts`) e em SQL (trigger), e um teste confere que as duas concordam.
 
+## Cidade de exemplo e página inicial
+
+`/demo` (`components/demo/DemoScreen.tsx`) toca a história fictícia da Ana, calculada por `lib/demo/story.ts` (pura, sem banco), na cidade só de leitura (`ReadOnlyCity`). Parâmetros: `?mes=` (mês inicial), `?auto=0` (pausada), `?ui=0` (sem painéis). A página inicial (`app/page.tsx`) usa os prints de `public/landing/`. Decisão 030.
+
 ## Mentora com IA (Fase 6)
 
 ```

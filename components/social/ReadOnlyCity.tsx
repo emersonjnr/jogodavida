@@ -18,7 +18,8 @@ export function ReadOnlyCity({
   buildings: PlacedBuilding[];
   /** Enfeites calculados (ex.: bônus de diversificação). */
   extras?: PlacedBuilding[];
-  onReady?: () => void;
+  /** Avisa quando o jogo está pronto (e entrega o controle, ex.: para os "+x%"). */
+  onReady?: (game: CityGameHandle) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<CityGameHandle | null>(null);
@@ -50,7 +51,7 @@ export function ReadOnlyCity({
             extras: viewRef.current.extras,
           });
           setReady(true);
-          onReady?.();
+          onReady?.(game);
         },
         onTap: () => {},
       });
