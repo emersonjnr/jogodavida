@@ -6,7 +6,9 @@ O app **nunca recebe nem movimenta dinheiro**: o jogador declara a carteira ou i
 
 > Este jogo é educativo e não constitui recomendação de investimento. Rentabilidade passada não garante rentabilidade futura. Investimentos envolvem risco de perda.
 
-> **Status:** fases 0 a 6 do plano concluídas, com CI verde. Ainda não publicado; a rota `/demo` mostra uma cidade de exemplo com a história fictícia de uma investidora ao longo dos meses.
+🔗 **No ar:** [patrimonio-city.vercel.app](https://patrimonio-city.vercel.app) · veja a [cidade de exemplo](https://patrimonio-city.vercel.app/demo), com a história fictícia de uma investidora ao longo de 24 meses.
+
+> **Status:** fases 0 a 6 do plano concluídas, com CI verde. O banco é o projeto de desenvolvimento do Supabase (só dados de teste).
 
 ## O que já existe
 
