@@ -1,10 +1,35 @@
 # Patrimônio City
 
-Jogo web (city-builder isométrico) em que a sua cidade cresce de acordo com os investimentos reais que você faz **na sua própria corretora**. O app nunca recebe nem movimenta dinheiro.
+**Um city-builder isométrico em que a sua cidade cresce de acordo com os investimentos reais que você faz na sua própria corretora.** Cada ativo vira uma construção, a cotação real faz o prédio crescer ou encolher, e os proventos viram colheitas e aluguéis. O objetivo é criar o hábito de investir com constância, não "ficar rico rápido".
+
+O app **nunca recebe nem movimenta dinheiro**: o jogador declara a carteira ou importa o extrato da B3/corretora.
 
 > Este jogo é educativo e não constitui recomendação de investimento. Rentabilidade passada não garante rentabilidade futura. Investimentos envolvem risco de perda.
 
-A especificação completa está em [docs/PROMPT.md](docs/PROMPT.md), e as decisões técnicas em [docs/DECISIONS.md](docs/DECISIONS.md).
+> **Status:** fases 0 a 6 do plano concluídas, com CI verde. Ainda não publicado; a rota `/demo` mostra uma cidade de exemplo com a história fictícia de uma investidora ao longo dos meses.
+
+## O que já existe
+
+- **Cidade isométrica** em Phaser 4: construir, mover, arrastar o mapa, zoom com pinça ou roda do mouse, cenário vivo.
+- **Carteira**: ações, FIIs, ETFs, Fiagros, Tesouro e CDB declarados à mão ou **importados do extrato** (.xlsx/.csv, lido no próprio navegador). Cada ativo vira uma construção ligada à sua categoria (uma plantação para um Fiagro, um prédio comercial para um FII…).
+- **Dados de mercado reais**: uma Edge Function agendada (pg_cron) busca cotações e proventos na brapi.dev todo dia útil. O valor define o nível do prédio; cada aporte planta uma muda.
+- **Diário da cidade**: o que cresceu, o que caiu, as colheitas e o porquê.
+- **Progressão**: XP, nível da cidade, conquistas e bônus de diversificação, todos **recalculados a partir dos dados** por funções puras (nada de XP guardado que possa ficar inconsistente).
+- **Multiplayer**: amigos, visita à cidade dos outros (sem mostrar valores em R$), vizinhanças com chat moderado em tempo real, rankings justos e desafio coletivo do mês.
+- **Mentora Cora (IA)**: chat e lições com quiz corrigido no servidor. A IA recebe só **contexto agregado** (setor, %, variação), nunca valores em reais, e tem limite diário por jogador.
+- **Conta e LGPD**: login anônimo que vira conta com e-mail/Google, exportar e excluir os dados.
+
+## Engenharia
+
+|                 |                                                                                                                                                                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stack**       | Next.js 16 (App Router) · React 19 · TypeScript no modo mais estrito (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) · Tailwind 4 · Phaser 4                                                                                                                          |
+| **Backend**     | Supabase: Postgres com RLS, Auth, Realtime, Edge Functions (Deno) e pg_cron                                                                                                                                                                                                      |
+| **Arquitetura** | Lógica de jogo em funções puras e testáveis (`lib/scoring`, `lib/portfolio`, `lib/growth`); código compartilhado entre app e Edge Functions em `supabase/functions/_shared`; fontes trocáveis por interfaces (`MarketDataProvider`, `PortfolioSource`, pronta para Open Finance) |
+| **Privacidade** | Chaves secretas só no servidor; vitrine pública calculada no servidor sem valores em R$; moderação do chat implementada em TypeScript e em SQL, com um teste que garante que as duas concordam                                                                                   |
+| **Testes**      | Vitest (unidade), testes de RLS contra o banco real e Playwright (e2e com tela de celular primeiro)                                                                                                                                                                              |
+| **Qualidade**   | ESLint, Prettier, Husky + lint-staged e GitHub Actions (tipos, lint, formatação, testes, build e e2e)                                                                                                                                                                            |
+| **Decisões**    | Registradas em [docs/DECISIONS.md](docs/DECISIONS.md); arquitetura em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); especificação original em [docs/PROMPT.md](docs/PROMPT.md)                                                                                                   |
 
 ## Pré-requisitos
 
