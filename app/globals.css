@@ -56,3 +56,84 @@ body {
     animation: none;
   }
 }
+
+/* Página inicial: céu animado, celular flutuando e moedas subindo */
+.home-cloud {
+  left: -12rem;
+  animation: home-cloud 40s linear infinite;
+}
+@keyframes home-cloud {
+  to {
+    transform: translateX(calc(100vw + 24rem));
+  }
+}
+.home-sun {
+  animation: home-sun 6s ease-in-out infinite;
+}
+@keyframes home-sun {
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 60px 20px rgb(252 211 77 / 0.45);
+  }
+}
+.home-float {
+  animation: home-float 5s ease-in-out infinite;
+}
+@keyframes home-float {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.home-coin {
+  opacity: 0;
+  animation: home-coin 5.2s ease-out infinite;
+}
+@keyframes home-coin {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-260px) scale(1) rotate(360deg);
+  }
+}
+.home-rise > * {
+  animation: home-rise 0.7s ease-out both;
+}
+.home-rise > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.home-rise > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+.home-rise > :nth-child(4) {
+  animation-delay: 0.3s;
+}
+.home-rise > :nth-child(5) {
+  animation-delay: 0.4s;
+}
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-cloud,
+  .home-sun,
+  .home-float,
+  .home-coin,
+  .home-rise > * {
+    animation: none;
+  }
+  .home-coin {
+    display: none;
+  }
+}
