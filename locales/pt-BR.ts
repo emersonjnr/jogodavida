@@ -312,6 +312,21 @@ export const ptBR = {
   "onboarding.band.gt_100k": "Mais de R$ 100 mil",
   "onboarding.band.undisclosed": "Prefiro não dizer",
   "onboarding.finish": "Ir para minha cidade",
+  "login.title": "Sua cidade está te esperando",
+  "login.sub":
+    "Entre com o e-mail da sua conta para continuar a cidade em qualquer aparelho. Sem senha: mandamos um link (ou código) para o seu e-mail.",
+  "login.card.title": "Entrar na minha cidade",
+  "login.sentTitle": "Confira o seu e-mail",
+  "login.continueHere": "Continuar neste aparelho",
+  "login.noCity": "Ainda não tem uma cidade?",
+  "login.create": "Criar minha cidade",
+  "login.demo": "Ver a cidade de exemplo",
+  "login.offline":
+    "O login está desligado neste ambiente. A sua cidade fica salva neste navegador.",
+  "login.perk.grow": "Cada investimento vira uma construção",
+  "login.perk.friends": "Visite a cidade dos amigos",
+  "login.perk.mentor": "A Cora explica o porquê de cada mudança",
+  "login.or": "ou",
   "account.title": "Minha conta",
   "account.backToCity": "Voltar para a cidade",
   "account.status.local":

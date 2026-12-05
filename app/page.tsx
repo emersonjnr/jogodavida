@@ -81,7 +81,7 @@ export default function HomePage() {
             <p className="text-sm text-gray-600">
               {t("home.cta.demoHint")}{" "}
               <Link
-                href="/cidade"
+                href="/entrar"
                 className="font-bold text-emerald-700 underline"
               >
                 {t("home.openCity")}
