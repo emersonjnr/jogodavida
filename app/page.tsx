@@ -23,6 +23,13 @@ const SHOT_H = 1521;
 
 const STEPS = [1, 2, 3] as const;
 
+const COINS = [
+  { left: "-12%", delay: "0s" },
+  { left: "96%", delay: "-1.3s" },
+  { left: "-4%", delay: "-2.6s" },
+  { left: "88%", delay: "-3.9s" },
+] as const;
+
 function PhoneShot({
   src,
   alt,
@@ -59,9 +66,22 @@ const SECONDARY =
 export default function HomePage() {
   return (
     <main className="flex flex-col">
-      <section className="bg-gradient-to-b from-sky-300 via-sky-100 to-[var(--background)]">
-        <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 pt-10 pb-14 md:grid-cols-[1fr_300px] md:pt-16">
-          <div className="flex flex-col gap-5">
+      <section className="relative overflow-hidden bg-gradient-to-b from-sky-300 via-sky-100 to-[var(--background)]">
+        {/* Céu animado: nuvens passando e sol pulsando (só decoração) */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="home-sun absolute top-4 right-[6%] size-14 rounded-full bg-amber-300/80 opacity-70 blur-[1px] sm:top-8 sm:right-[8%] sm:size-24 sm:opacity-100" />
+          <div className="home-cloud absolute top-10 h-10 w-36 rounded-full bg-white/80" />
+          <div
+            className="home-cloud absolute top-28 h-8 w-24 rounded-full bg-white/70"
+            style={{ animationDuration: "55s", animationDelay: "-20s" }}
+          />
+          <div
+            className="home-cloud absolute top-48 h-12 w-44 rounded-full bg-white/60"
+            style={{ animationDuration: "70s", animationDelay: "-45s" }}
+          />
+        </div>
+        <div className="relative mx-auto grid max-w-5xl items-center gap-10 px-4 pt-10 pb-14 md:grid-cols-[1fr_300px] md:pt-16">
+          <div className="home-rise flex flex-col gap-5">
             <span className="flex items-center gap-2 text-lg font-extrabold text-emerald-800">
               <OwlIcon size={40} />
               {GAME_NAME}
@@ -88,12 +108,28 @@ export default function HomePage() {
               </Link>
             </p>
           </div>
-          <PhoneShot
-            src={HERO_SHOT.src}
-            alt={t(HERO_SHOT.alt)}
-            priority
-            className="mx-auto w-[70vw] max-w-[300px] rotate-2"
-          />
+          <div className="relative mx-auto w-[70vw] max-w-[300px]">
+            <div className="home-float">
+              <PhoneShot
+                src={HERO_SHOT.src}
+                alt={t(HERO_SHOT.alt)}
+                priority
+                className="w-full rotate-2"
+              />
+            </div>
+            {/* Moedinhas subindo ao lado do celular */}
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              {COINS.map((c) => (
+                <span
+                  key={c.left}
+                  className="home-coin absolute bottom-10 text-3xl"
+                  style={{ left: c.left, animationDelay: c.delay }}
+                >
+                  🪙
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
