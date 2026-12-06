@@ -13,6 +13,17 @@ import { getBrowserSupabase } from "@/lib/supabase/client";
 const ENABLED = process.env.NEXT_PUBLIC_OPEN_FINANCE === "1";
 const SANDBOX = process.env.NEXT_PUBLIC_PLUGGY_SANDBOX === "1";
 
+// mensagem amigável + o detalhe técnico curto, para dar para saber o que houve
+const withCode = (e: unknown) => {
+  const detail =
+    e && typeof e === "object" && "message" in e
+      ? String((e as { message: unknown }).message)
+      : String(e ?? "");
+  return detail
+    ? `${t("openFinance.error")} (${detail.slice(0, 80)})`
+    : t("openFinance.error");
+};
+
 export function OpenFinanceButton({
   disabled,
   onStart,
@@ -38,7 +49,7 @@ export function OpenFinanceButton({
       },
       body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(String(res.status));
+    if (!res.ok) throw new Error(`${path.split("/").pop()} ${res.status}`);
     return (await res.json()) as T;
   }
 
@@ -63,14 +74,14 @@ export function OpenFinanceButton({
             );
           } catch (e) {
             console.error("open finance:", e);
-            onError(t("openFinance.error"));
+            onError(withCode(e));
           } finally {
             setBusy(false);
           }
         },
         onError: (e) => {
           console.error("open finance widget:", e.message);
-          onError(t("openFinance.error"));
+          onError(withCode(e));
           setBusy(false);
         },
         onClose: () => setBusy(false),
@@ -78,7 +89,7 @@ export function OpenFinanceButton({
       await widget.init();
     } catch (e) {
       console.error("open finance:", e);
-      onError(t("openFinance.error"));
+      onError(withCode(e));
       setBusy(false);
     }
   }
