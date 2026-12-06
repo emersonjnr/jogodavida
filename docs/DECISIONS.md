@@ -298,3 +298,10 @@ Ideia do dono do projeto: um espelho entre cada investimento e algo palpável na
   - **Nenhum ativo real nem código da B3**: os nomes são genéricos ("Fundo imobiliário (exemplo)"), para não parecer recomendação. O contador de patrimônio mostra "simulação", e a tela marca "personagem fictícia".
   - O texto da recuperação diz que, na vida real, não há garantia de recuperação nem de prazo.
 - **Página inicial nova:** explica a ideia, leva à demonstração e mostra o que vira o quê e o que o jogo nunca faz. Os prints em `public/landing/` e a imagem de compartilhamento `app/opengraph-image.jpg` (1200×630) são gerados da própria `/demo` (`?mes=N&auto=0`, e `&ui=0` para a cidade sem painéis).
+
+## Open Finance pela Pluggy (dezembro/2026)
+
+- **Decisão:** o jogador pode trazer os investimentos direto da corretora ou do banco pelo Open Finance, usando a **Pluggy** como agregadora (só instituições autorizadas pelo Banco Central conectam direto; a Pluggy é o caminho usado no mercado).
+- **Fluxo:** botão "Conectar minha corretora ou banco" no card de importar extrato → o servidor cria um Connect Token ligado ao id do jogador (`/api/open-finance/token`) → o widget da Pluggy cuida da escolha da instituição e da autorização → o servidor confere que a conexão é desse jogador, lê os investimentos uma vez, **apaga a conexão na Pluggy** e devolve tudo no formato do extrato (`/api/open-finance/investments`, `lib/open-finance/map.ts`, com testes).
+- **Privacidade:** nada é salvo sem o jogador confirmar na mesma tela de revisão do extrato, e o jogo não guarda acesso contínuo à conta de ninguém. As chaves `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` só existem no servidor.
+- **Liga/desliga:** `NEXT_PUBLIC_OPEN_FINANCE=1` mostra o botão; `NEXT_PUBLIC_PLUGGY_SANDBOX=1` inclui os bancos de teste da Pluggy (Pluggy Bank, usuário `user-ok` / senha `password-ok`).

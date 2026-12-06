@@ -9,10 +9,12 @@ import {
   parseStatement,
   type ImportedFixed,
   type ImportedMarket,
+  type StatementResult,
 } from "@/lib/import/statement";
 import type { AssetSearchResult } from "@/lib/portfolio/types";
 
 import { BuildingIcon } from "../city/BuildingIcon";
+import { OpenFinanceButton } from "./OpenFinanceButton";
 
 // Importação de extrato de posição (B3 / corretora). O arquivo é lido AQUI,
 // no navegador: ele nunca é enviado a servidor. Só os itens que o jogador
@@ -45,6 +47,23 @@ export function ImportStatement({
   const [ignored, setIgnored] = useState(0);
   const [skip, setSkip] = useState<Set<string>>(new Set());
 
+  /** Mostra a prévia de um extrato ou do Open Finance para o jogador confirmar. */
+  async function preview(result: StatementResult) {
+    const assets = await lookup(result.market.map((m) => m.ticker));
+    const market = result.market.flatMap((m) => {
+      const asset = assets.get(m.ticker);
+      return asset ? [{ ...m, asset }] : [];
+    });
+    setUnknown(
+      result.market.filter((m) => !assets.has(m.ticker)).map((m) => m.ticker),
+    );
+    setIgnored(result.ignoredRows);
+    setSkip(new Set());
+    if (market.length === 0 && result.fixed.length === 0)
+      setError(t("import.nothing"));
+    else setPlan({ market, fixed: result.fixed });
+  }
+
   async function onFile(file: File | undefined) {
     if (!file) return;
     setReading(true);
@@ -52,20 +71,7 @@ export function ImportStatement({
     setPlan(null);
     try {
       if (file.size > 10 * 1024 * 1024) throw new Error("too large");
-      const result = parseStatement(await readSpreadsheet(file));
-      const assets = await lookup(result.market.map((m) => m.ticker));
-      const market = result.market.flatMap((m) => {
-        const asset = assets.get(m.ticker);
-        return asset ? [{ ...m, asset }] : [];
-      });
-      setUnknown(
-        result.market.filter((m) => !assets.has(m.ticker)).map((m) => m.ticker),
-      );
-      setIgnored(result.ignoredRows);
-      setSkip(new Set());
-      if (market.length === 0 && result.fixed.length === 0)
-        setError(t("import.nothing"));
-      else setPlan({ market, fixed: result.fixed });
+      await preview(parseStatement(await readSpreadsheet(file)));
     } catch (e) {
       console.error("import:", e);
       setError(t("import.unreadable"));
@@ -106,6 +112,15 @@ export function ImportStatement({
           }}
         />
       </label>
+      <OpenFinanceButton
+        disabled={reading || busy}
+        onStart={() => {
+          setError(null);
+          setPlan(null);
+        }}
+        onResult={(result) => void preview(result)}
+        onError={(message) => setError(message)}
+      />
       {error && (
         <p className="rounded-xl bg-red-50 p-2 text-sm text-red-700">{error}</p>
       )}
