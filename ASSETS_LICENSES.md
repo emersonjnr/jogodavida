@@ -9,7 +9,7 @@ Nada de personagens, nomes, arte ou som de outros jogos.
 
 ## Arte própria
 
-Toda a arte do jogo (construções, plantações, árvores, ruas, ilha, mar, barco, nuvens e ícones da paleta) é **desenhada por código** neste repositório, sem imagens de terceiros:
+Toda a arte do jogo (construções, plantações, árvores, ruas, ilha, mar, barco, nuvens, os cenários Cidade grande, Fazenda e Deserto, e os ícones da paleta) é **desenhada por código** neste repositório, sem imagens de terceiros:
 
 - `game/art/` (Phaser): formas isométricas montadas com a "caneta" `IsoPen`.
 - `components/city/BuildingIcon.tsx`: ícones SVG feitos à mão.

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { CITY_SIZE } from "@/config/buildings";
+import { useCityTheme } from "@/lib/city/theme-preference";
 import type { PlacedBuilding } from "@/lib/city/types";
 import type { CityGameHandle } from "@/game/types";
 
@@ -21,6 +22,7 @@ export function ReadOnlyCity({
   /** Avisa quando o jogo está pronto (e entrega o controle, ex.: para os "+x%"). */
   onReady?: (game: CityGameHandle) => void;
 }) {
+  const theme = useCityTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<CityGameHandle | null>(null);
   const viewRef = useRef({ buildings, extras });
@@ -42,19 +44,23 @@ export function ReadOnlyCity({
     if (!parent) return;
     void import("@/game/createCityGame").then(({ createCityGame }) => {
       if (cancelled) return;
-      const game = createCityGame(parent, {
-        onReady: () => {
-          game.setView({
-            layout: { size: CITY_SIZE, buildings: viewRef.current.buildings },
-            mode: { kind: "view" },
-            selectedId: null,
-            extras: viewRef.current.extras,
-          });
-          setReady(true);
-          onReady?.(game);
+      const game = createCityGame(
+        parent,
+        {
+          onReady: () => {
+            game.setView({
+              layout: { size: CITY_SIZE, buildings: viewRef.current.buildings },
+              mode: { kind: "view" },
+              selectedId: null,
+              extras: viewRef.current.extras,
+            });
+            setReady(true);
+            onReady?.(game);
+          },
+          onTap: () => {},
         },
-        onTap: () => {},
-      });
+        theme,
+      );
       gameRef.current = game;
     });
     return () => {
@@ -63,8 +69,8 @@ export function ReadOnlyCity({
       gameRef.current = null;
       setReady(false);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- o jogo é criado uma vez
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- o jogo só é recriado quando o cenário muda
+  }, [theme]);
 
   return (
     <div

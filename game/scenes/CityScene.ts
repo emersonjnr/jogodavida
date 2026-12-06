@@ -17,13 +17,10 @@ import { linksKey, roadLinks } from "@/lib/city/roads";
 import type { PlacedBuilding } from "@/lib/city/types";
 
 import { drawBuilding, type ArtResult } from "../art/buildings";
-import {
-  createEnvironment,
-  WATER_COLOR,
-  WILD_MARGIN,
-  type Environment,
-} from "../art/environment";
+import { WILD_MARGIN, type Environment } from "../art/environment";
 import { IsoPen } from "../art/pen";
+import { createScenery } from "../art/scenery";
+import { type CityTheme, DEFAULT_THEME, THEME_BACKGROUND } from "../art/themes";
 import { clampZoom, screenToWorld, zoomAround } from "../camera";
 import { Critters } from "../systems/critters";
 import type { CityGameCallbacks, CityPulse, CityView } from "../types";
@@ -74,6 +71,7 @@ export class CityScene extends Phaser.Scene {
   constructor(
     private readonly callbacks: CityGameCallbacks,
     private readonly fontFamily: string,
+    private readonly theme: CityTheme = DEFAULT_THEME,
   ) {
     super("city");
   }
@@ -111,8 +109,8 @@ export class CityScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(WATER_COLOR);
-    this.env = createEnvironment(this, CITY_SIZE);
+    this.cameras.main.setBackgroundColor(THEME_BACKGROUND[this.theme]);
+    this.env = createScenery(this, CITY_SIZE, this.theme);
     this.critters = new Critters(this, this.env.pond);
     this.gridGfx = this.drawGrid();
     this.selectionGfx = this.add.graphics().setDepth(0.8);

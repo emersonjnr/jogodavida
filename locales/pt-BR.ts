@@ -8,6 +8,11 @@ export const ptBR = {
     "Sua cidade cresce junto com os investimentos que você faz de verdade, na sua própria corretora.",
   "home.openCity": "Já tenho uma cidade",
   "import.title": "Importar extrato",
+  "theme.button": "Cenário",
+  "theme.ilha": "Ilha",
+  "theme.cidade": "Cidade grande",
+  "theme.fazenda": "Fazenda",
+  "theme.deserto": "Deserto",
   "openFinance.connect": "🏦 Conectar minha corretora ou banco",
   "openFinance.busy": "Conectando…",
   "openFinance.hint":

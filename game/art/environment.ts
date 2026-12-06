@@ -26,7 +26,7 @@ const LAWN_A = 0x8fd873;
 const LAWN_B = 0x84cf68;
 const PATH = 0xd9b77e;
 const POND = 0x5cc1e6;
-const CLIFF = 22;
+export const CLIFF = 22;
 
 export interface Environment {
   update(deltaMs: number): void;
@@ -101,51 +101,7 @@ export function createEnvironment(
     );
   }
 
-  // ---------- trilha de terra em volta do terreno ----------
-  const ring = 0.55;
-  pen.poly(PATH, diamond(-ring, size + ring, 0));
-  pen.outline(shade(PATH, 0.85), diamond(-ring, size + ring, 0), 2, 0.6);
-  for (let i = 0; i < 90; i++) {
-    const t = -ring + rand() * (size + 2 * ring);
-    const side = Math.floor(rand() * 4);
-    const off = -ring * rand();
-    const [u, v] =
-      side === 0
-        ? [t, off]
-        : side === 1
-          ? [off, t]
-          : side === 2
-            ? [t, size - off]
-            : [size - off, t];
-    pen.circle(shade(PATH, 0.82 + rand() * 0.25), p(u, v), 1 + rand() * 1.4);
-  }
-
-  // ---------- gramado da cidade: faixas de grama aparada ----------
-  for (let x = 0; x < size; x++) {
-    pen.poly(x % 2 === 0 ? LAWN_A : LAWN_B, [
-      p(x, 0),
-      p(x + 1, 0),
-      p(x + 1, size),
-      p(x, size),
-    ]);
-  }
-  for (let i = 0; i < 70; i++) {
-    const c = p(1 + rand() * (size - 2), 1 + rand() * (size - 2));
-    pen.ellipse(
-      mix(LAWN_A, 0xb8ec8f, 0.5),
-      c,
-      30 + rand() * 40,
-      14 + rand() * 18,
-      0.25,
-    );
-  }
-  const flowers = [0xffffff, 0xffe066, 0xff8fab, 0xb39ddb];
-  for (let i = 0; i < size * size * 0.55; i++) {
-    const b = p(rand() * size, rand() * size);
-    if (rand() < 0.78) tuft(pen, b, 0x5aa64a);
-    else pen.circle(flowers[Math.floor(rand() * flowers.length)]!, b, 1.4);
-  }
-  pen.outline(0xc5f0a6, diamond(0, size, 0), 1.5, 0.7);
+  drawLawn(pen, size, rand);
 
   // ---------- objetos da mata (do fundo para a frente) ----------
   const pondSpot = { u: size * 0.22, v: size + 2.3, ru: 1.7, rv: 1.05 };
@@ -262,6 +218,105 @@ export function createEnvironment(
     onRepeat: () => boat.setScale(1, 1),
   });
 
+  const clouds = addClouds(scene, rand, lo, hi);
+
+  return {
+    pond: pondSpot,
+    update: (deltaMs: number) => clouds.update(deltaMs),
+  };
+}
+
+/** Cores do terreno construível e da faixa em volta dele (muda por cenário). */
+export interface LawnStyle {
+  path: number;
+  lawnA: number;
+  lawnB: number;
+  tuft: number;
+  flowers: readonly number[];
+}
+
+export const ISLAND_LAWN: LawnStyle = {
+  path: PATH,
+  lawnA: LAWN_A,
+  lawnB: LAWN_B,
+  tuft: 0x5aa64a,
+  flowers: [0xffffff, 0xffe066, 0xff8fab, 0xb39ddb],
+};
+
+/** Terreno construível (gramado em faixas) e a trilha em volta. */
+export function drawLawn(
+  pen: IsoPen,
+  size: number,
+  rand: () => number,
+  style: LawnStyle = ISLAND_LAWN,
+): void {
+  const p = pen.p.bind(pen);
+  const diamond = (a: number, b: number, z: number) => [
+    p(a, a, z),
+    p(b, a, z),
+    p(b, b, z),
+    p(a, b, z),
+  ];
+  // ---------- trilha de terra em volta do terreno ----------
+  const ring = 0.55;
+  pen.poly(style.path, diamond(-ring, size + ring, 0));
+  pen.outline(shade(style.path, 0.85), diamond(-ring, size + ring, 0), 2, 0.6);
+  for (let i = 0; i < 90; i++) {
+    const t = -ring + rand() * (size + 2 * ring);
+    const side = Math.floor(rand() * 4);
+    const off = -ring * rand();
+    const [u, v] =
+      side === 0
+        ? [t, off]
+        : side === 1
+          ? [off, t]
+          : side === 2
+            ? [t, size - off]
+            : [size - off, t];
+    pen.circle(
+      shade(style.path, 0.82 + rand() * 0.25),
+      p(u, v),
+      1 + rand() * 1.4,
+    );
+  }
+
+  // ---------- gramado da cidade: faixas de grama aparada ----------
+  for (let x = 0; x < size; x++) {
+    pen.poly(x % 2 === 0 ? style.lawnA : style.lawnB, [
+      p(x, 0),
+      p(x + 1, 0),
+      p(x + 1, size),
+      p(x, size),
+    ]);
+  }
+  for (let i = 0; i < 70; i++) {
+    const c = p(1 + rand() * (size - 2), 1 + rand() * (size - 2));
+    pen.ellipse(
+      mix(style.lawnA, 0xb8ec8f, 0.5),
+      c,
+      30 + rand() * 40,
+      14 + rand() * 18,
+      0.25,
+    );
+  }
+  const flowers = style.flowers;
+  for (let i = 0; i < size * size * 0.55; i++) {
+    const b = p(rand() * size, rand() * size);
+    if (rand() < 0.78) tuft(pen, b, style.tuft);
+    else pen.circle(flowers[Math.floor(rand() * flowers.length)]!, b, 1.4);
+  }
+  pen.outline(0xc5f0a6, diamond(0, size, 0), 1.5, 0.7);
+}
+
+/** Nuvens passando por cima de tudo (iguais em todos os cenários). */
+export function addClouds(
+  scene: Phaser.Scene,
+  rand: () => number,
+  lo: number,
+  hi: number,
+): { update: (deltaMs: number) => void } {
+  const pen = new IsoPen(scene.add.graphics().setVisible(false), 0, 0);
+  const p = pen.p.bind(pen);
   // ---------- nuvens ----------
   const left = p(lo, hi).x - 700;
   const right = p(hi, lo).x + 700;
@@ -286,7 +341,6 @@ export function createEnvironment(
   });
 
   return {
-    pond: pondSpot,
     update(deltaMs: number) {
       for (const c of clouds) {
         c.cloud.x += (c.speed * deltaMs) / 1000;
@@ -298,14 +352,18 @@ export function createEnvironment(
 
 // ======================= peças do cenário =======================
 
-function tuft(pen: IsoPen, b: { x: number; y: number }, color: number): void {
+export function tuft(
+  pen: IsoPen,
+  b: { x: number; y: number },
+  color: number,
+): void {
   pen.line(color, b, { x: b.x - 2, y: b.y - 4 }, 1);
   pen.line(color, b, { x: b.x + 2, y: b.y - 4 }, 1);
   pen.line(color, b, { x: b.x, y: b.y - 5 }, 1);
 }
 
 /** Árvore da mata: copa redonda (vários tons) ou pinheiro. */
-function forestTree(pen: IsoPen, u: number, v: number, r: number): void {
+export function forestTree(pen: IsoPen, u: number, v: number, r: number): void {
   const b = pen.p(u, v);
   const scale = 0.85 + r * 0.45;
   pen.ellipse(
@@ -362,7 +420,7 @@ function forestTree(pen: IsoPen, u: number, v: number, r: number): void {
   }
 }
 
-function bushClump(pen: IsoPen, u: number, v: number): void {
+export function bushClump(pen: IsoPen, u: number, v: number): void {
   const b = pen.p(u, v);
   pen.ellipse(0x1b3a1f, { x: b.x + 2, y: b.y + 1 }, 20, 7, 0.15);
   pen.circle(0x3e8e41, { x: b.x - 5, y: b.y - 4 }, 5.5);
@@ -371,7 +429,7 @@ function bushClump(pen: IsoPen, u: number, v: number): void {
   pen.circle(0x9be38f, { x: b.x - 3, y: b.y - 10 }, 2, 0.8);
 }
 
-function rock(pen: IsoPen, u: number, v: number, r: number): void {
+export function rock(pen: IsoPen, u: number, v: number, r: number): void {
   const b = pen.p(u, v);
   const s = 0.7 + r * 0.6;
   pen.ellipse(0x1b3a1f, { x: b.x + 2, y: b.y + 1 }, 18 * s, 6 * s, 0.15);
@@ -387,7 +445,12 @@ function rock(pen: IsoPen, u: number, v: number, r: number): void {
     );
 }
 
-function flowerPatch(pen: IsoPen, u: number, v: number, r: number): void {
+export function flowerPatch(
+  pen: IsoPen,
+  u: number,
+  v: number,
+  r: number,
+): void {
   const colors = [0xff6f91, 0xffc75f, 0xffffff, 0xb39ddb, 0xff8a65];
   const base = pen.p(u, v);
   const color = colors[Math.floor(r * colors.length)]!;
@@ -401,7 +464,7 @@ function flowerPatch(pen: IsoPen, u: number, v: number, r: number): void {
 }
 
 /** Laguinho com borda de pedras, juncos e vitórias-régias. */
-function pondArt(
+export function pondArt(
   pen: IsoPen,
   spot: { u: number; v: number; ru: number; rv: number },
 ): void {
