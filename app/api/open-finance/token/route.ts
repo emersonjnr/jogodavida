@@ -16,7 +16,8 @@ export async function POST(req: Request) {
       "/connect_token",
       {
         method: "POST",
-        body: JSON.stringify({ clientUserId: user.id }),
+        // o id do jogador vai em options; fora dele a Pluggy ignora e o item volta sem dono
+        body: JSON.stringify({ options: { clientUserId: user.id } }),
       },
     );
     return Response.json({ accessToken });
