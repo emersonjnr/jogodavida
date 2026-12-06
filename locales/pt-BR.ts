@@ -8,6 +8,12 @@ export const ptBR = {
     "Sua cidade cresce junto com os investimentos que você faz de verdade, na sua própria corretora.",
   "home.openCity": "Já tenho uma cidade",
   "import.title": "Importar extrato",
+  "openFinance.connect": "🏦 Conectar minha corretora ou banco",
+  "openFinance.busy": "Conectando…",
+  "openFinance.hint":
+    "Pelo Open Finance (via Pluggy): você escolhe a instituição e autoriza. Lemos só os investimentos, uma vez, e você confirma o que vira construção.",
+  "openFinance.error":
+    "Não deu para trazer os investimentos agora. Tente de novo ou importe o extrato.",
   "import.hint":
     "Envie a planilha de POSIÇÃO da B3 (Área do Investidor → Extratos → Posição → baixar em Excel) ou o CSV da sua corretora. O arquivo é lido aqui no seu navegador e não é enviado para lugar nenhum.",
   "import.choose": "Escolher arquivo (.xlsx ou .csv)",
