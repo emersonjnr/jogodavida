@@ -18,6 +18,9 @@ import type { MessageKey } from "@/locales/pt-BR";
 
 import { WealthHud } from "../city/WealthHud";
 import { OwlIcon } from "../game/Mentor";
+import { useCityTheme } from "@/lib/city/theme-preference";
+
+import { ThemePicker } from "../city/ThemePicker";
 import { ReadOnlyCity } from "../social/ReadOnlyCity";
 import { MapLegend } from "./MapLegend";
 
@@ -51,6 +54,7 @@ const CONTROL_BASE =
 const CONTROL = `${CONTROL_BASE} bg-gray-100 text-gray-700`;
 
 export function DemoScreen() {
+  const theme = useCityTheme();
   const params = useSearchParams();
   // ?mes=15 abre num mês; ?auto=0 começa pausado (útil para prints).
   const [month, setMonth] = useState(() =>
@@ -189,6 +193,7 @@ export function DemoScreen() {
                   >
                     {t("demo.cta.home")}
                   </Link>
+                  <ThemePicker theme={theme} />
                 </div>
                 {storm && (
                   <div

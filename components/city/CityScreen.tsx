@@ -25,6 +25,7 @@ import {
   setLevel,
   type ActionResult,
 } from "@/lib/city/actions";
+import { useCityTheme } from "@/lib/city/theme-preference";
 import { MAX_LEVEL, MIN_LEVEL } from "@/lib/city/levels";
 import type { CityLayout, PlacedBuilding } from "@/lib/city/types";
 import { formatBRL, formatPct } from "@/lib/format";
@@ -59,6 +60,7 @@ import { LevelBadge } from "../progress/LevelBadge";
 import { MentorBubble, OwlIcon } from "../game/Mentor";
 import { useGameSession, type ReadySession } from "../game/useGameSession";
 import { BuildingIcon } from "./BuildingIcon";
+import { ThemePicker } from "./ThemePicker";
 import { useDemoMarket } from "./useDemoMarket";
 import { WealthHud } from "./WealthHud";
 
@@ -159,6 +161,7 @@ function CityEditor({ session }: { session: ReadySession }) {
   const [saveError, setSaveError] = useState(false);
   const [gameReady, setGameReady] = useState(false);
 
+  const theme = useCityTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<CityGameHandle | null>(null);
   const tapRef = useRef<(tap: CityTap) => void>(() => {});
@@ -311,13 +314,17 @@ function CityEditor({ session }: { session: ReadySession }) {
     if (!parent) return;
     void import("@/game/createCityGame").then(({ createCityGame }) => {
       if (cancelled) return;
-      const game = createCityGame(parent, {
-        onReady: () => {
-          game.setView(viewRef.current);
-          setGameReady(true);
+      const game = createCityGame(
+        parent,
+        {
+          onReady: () => {
+            game.setView(viewRef.current);
+            setGameReady(true);
+          },
+          onTap: (tap) => tapRef.current(tap),
         },
-        onTap: (tap) => tapRef.current(tap),
-      });
+        theme,
+      );
       gameRef.current = game;
     });
     return () => {
@@ -327,7 +334,8 @@ function CityEditor({ session }: { session: ReadySession }) {
       setGameReady(false);
       pulsedRef.current = false;
     };
-  }, []);
+    // trocar o cenário recria o jogo (a cidade volta assim que ele fica pronto)
+  }, [theme]);
 
   // Sempre que o estado muda, manda o jogo redesenhar.
   useEffect(() => {
@@ -508,6 +516,7 @@ function CityEditor({ session }: { session: ReadySession }) {
                   {t("friends.open")}
                 </Link>
               )}
+              <ThemePicker theme={theme} />
               {session.neighborhood && (
                 <Link
                   href="/vizinhanca"
