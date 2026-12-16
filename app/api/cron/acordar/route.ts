@@ -14,7 +14,7 @@ export async function GET() {
     auth: { persistSession: false },
   })
     .from("profiles")
-    .select("id", { head: true, count: "exact" })
+    .select("id")
     .limit(1);
   // erro com código (ex.: sem permissão para visitante) = o banco respondeu, então está acordado
   const awake = !error || Boolean(error.code);
