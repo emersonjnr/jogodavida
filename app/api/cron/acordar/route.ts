@@ -16,8 +16,10 @@ export async function GET() {
     .from("profiles")
     .select("id", { head: true, count: "exact" })
     .limit(1);
+  // erro com código (ex.: sem permissão para visitante) = o banco respondeu, então está acordado
+  const awake = !error || Boolean(error.code);
   return Response.json(
-    { ok: !error, at: new Date().toISOString() },
-    { status: error ? 502 : 200 },
+    { ok: awake, at: new Date().toISOString() },
+    { status: awake ? 200 : 502 },
   );
 }
